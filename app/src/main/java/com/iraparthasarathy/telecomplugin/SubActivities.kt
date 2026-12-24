@@ -478,10 +478,10 @@ class PrivacyActivity : BaseElvanSubActivity() {
         LegalDocPage(
             title = K.privacyPolicy.tr(),
             sections = listOf(
-                "Local-Only Operation" to "BSNL Voice (IraPs SIP) runs entirely on your device. There are no analytics SDKs, advertising libraries, or cloud servers operated by IraPs.",
-                "SIP Credentials" to "Your server, username, and password are stored strictly inside Android MODE_PRIVATE SharedPreferences on this device and are never transmitted anywhere except directly to your configured BSNL FTTH SIP server.",
-                "Call Recordings" to K.privacyRecBody.tr(),
-                "Diagnostics Logs" to "Live SIP/NAT/RTCP logs live in memory only for troubleshooting and are cleared when the app closes or when you tap Clear."
+                K.legalPrivLocalTitle.tr() to K.legalPrivLocalBody.tr(),
+                K.legalPrivCredsTitle.tr() to K.legalPrivCredsBody.tr(),
+                K.legalPrivRecTitle.tr() to K.privacyRecBody.tr(),
+                K.legalPrivLogsTitle.tr() to K.legalPrivLogsBody.tr()
             ),
             onBack = onBack,
             colors = colors
@@ -495,11 +495,12 @@ class TermsActivity : BaseElvanSubActivity() {
         LegalDocPage(
             title = K.termsOfUse.tr(),
             sections = listOf(
-                "Personal FTTH Use" to "This app is designed for personal use with your own BSNL FTTH landline SIP credentials over your local voice VLAN / Wi-Fi network.",
-                "Single Active Session" to "BSNL FTTH voice accounts typically allow one active SIP registration at a time. Toggle the app Off cleanly before registering on another device or router.",
-                "Call Recording Consent" to "Always follow local laws and obtain consent from the other party when enabling Call recording.",
-                "Emergency Calling Notice" to "This plugin uses VoIP over local FTTH Wi-Fi and is not a replacement for cellular emergency services. Keep a mobile network available for emergency calls.",
-                "No Warranty" to "Provided as-is without warranty of uninterrupted availability, carrier compatibility, or fitness for a particular purpose."
+                K.legalTermsFtthTitle.tr() to K.legalTermsFtthBody.tr(),
+                K.legalTermsSingleTitle.tr() to K.legalTermsSingleBody.tr(),
+                K.legalTermsConsentTitle.tr() to K.legalTermsConsentBody.tr(),
+                K.legalTermsEmergencyTitle.tr() to K.legalTermsEmergencyBody.tr(),
+                K.legalTermsWarrantyTitle.tr() to K.legalTermsWarrantyBody.tr(),
+                K.legalTermsLangTitle.tr() to K.legalTermsLangBody.tr()
             ),
             onBack = onBack,
             colors = colors
@@ -510,14 +511,17 @@ class TermsActivity : BaseElvanSubActivity() {
 class LicencesActivity : BaseElvanSubActivity() {
     @Composable
     override fun PageContent(colors: ShellColors, onBack: () -> Unit) {
+        // Apache-2.0 §4: keep original copyright notices & license names verbatim in English,
+        // accompanied by localized description lines.
         LegalDocPage(
             title = K.openSourceLicences.tr(),
             sections = listOf(
-                "Ondru UI" to "Copyright © 2026 IraPs.\nLicensed under the Apache License, Version 2.0.",
-                "Google Material Symbols (Rounded Filled)" to "Icons including dialer_sip are licensed under the Apache License, Version 2.0.",
-                "Kotlin, AndroidX & Jetpack Compose" to "Copyright JetBrains s.r.o. and Google LLC.\nLicensed under the Apache License, Version 2.0.",
-                "Haze (dev.chrisbanes.haze)" to "Licensed under the Apache License, Version 2.0.",
-                "iraps-sip" to "Pure-Kotlin clean-room SIP/RTP engine with adaptive jitter buffering and ITU-T G.711 Appendix I compliant PLC. Contains zero GPLv2 code."
+                K.legalLicNoteTitle.tr() to K.legalLicNoteBody.tr(),
+                "Ondru UI" to "Copyright © 2026 IraPs.\nLicensed under the Apache License, Version 2.0.\n${K.legalLicOndruDesc.tr()}",
+                "Google Material Symbols (Rounded Filled)" to "Licensed under the Apache License, Version 2.0.\n${K.legalLicSymbolsDesc.tr()}",
+                "Kotlin, AndroidX & Jetpack Compose" to "Copyright JetBrains s.r.o. and Google LLC.\nLicensed under the Apache License, Version 2.0.\n${K.legalLicKotlinDesc.tr()}",
+                "Haze (dev.chrisbanes.haze)" to "Licensed under the Apache License, Version 2.0.\n${K.legalLicHazeDesc.tr()}",
+                "iraps-sip" to "Copyright © 2026 IraPs.\nLicensed under the Apache License, Version 2.0.\n${K.legalLicSipDesc.tr()}"
             ),
             onBack = onBack,
             colors = colors
