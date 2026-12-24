@@ -431,4 +431,10 @@ object K {
     const val turnOffLineConfirmMsg = "turnOffLineConfirmMsg"
     const val updateUpToDateInline = "updateUpToDateInline"
     const val updateAvailableInline = "updateAvailableInline"
+    const val serverLabel = "serverLabel"
+    const val portLabel = "portLabel"
+    const val passphraseLabel = "passphraseLabel"
+    const val backupSavedFile = "backupSavedFile"
+    const val backupSaveFileSubtitle = "backupSaveFileSubtitle"
+    const val backupImportFileSubtitle = "backupImportFileSubtitle"
 }

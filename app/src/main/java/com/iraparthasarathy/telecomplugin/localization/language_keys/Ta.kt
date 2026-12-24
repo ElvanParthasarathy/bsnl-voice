@@ -421,12 +421,18 @@ val ta: Map<String, String> = mapOf(
     K.selectAll to "அனைத்தையும் தேர்",
     K.deselectAll to "அனைத்தையும் நீக்கு",
     K.swipeDownToClose to "மூட கீழே இழுக்கவும்",
-    K.exportBackupTitle to "Backup ஏற்றுமதி",
-    K.exportBackupDesc to "குறியாக்கிய Backup குறியீட்டை நகலெடுக்கவும்",
-    K.importBackupTitle to "Backup மீட்டெடு",
-    K.importBackupDesc to "மற்றொரு போனிலிருந்து பெற்ற குறியீட்டை ஒட்டவும்",
+    K.exportBackupTitle to "Backup கோப்பு சேமி",
+    K.exportBackupDesc to "ஒரே குறியாக்கிய .bsnlbak கோப்பைச் சேமிக்கவும்",
+    K.importBackupTitle to "கோப்பிலிருந்து மீட்டெடு",
+    K.importBackupDesc to ".bsnlbak Backup கோப்பைத் தேர்ந்தெடுக்கவும்",
     K.turnOffLineConfirmTitle to "இயங்கும் இணைப்பை நிறுத்தவா?",
     K.turnOffLineConfirmMsg to "எல்லாக் குடும்பச் சாதனங்களிலும் BSNL குரல் OFF ஆகும்.",
     K.updateUpToDateInline to "நிகழ்காலப் பதிப்பில் உள்ளது · v{0}",
-    K.updateAvailableInline to "புதிய பதிப்பு v{0} உள்ளது (தட்டுக)"
+    K.updateAvailableInline to "புதிய பதிப்பு v{0} உள்ளது (தட்டுக)",
+    K.serverLabel to "SIP சர்வர்",
+    K.portLabel to "போர்ட்",
+    K.passphraseLabel to "Backup கடவுச்சொல்",
+    K.backupSavedFile to "Backup கோப்பு சேமிக்கப்பட்டது",
+    K.backupSaveFileSubtitle to "கடவுச்சொல் (குறைந்தது 4 எழுத்துகள்) அமைத்து .bsnlbak கோப்பைச் சேமிக்கவும்.",
+    K.backupImportFileSubtitle to "இந்த Backup கோப்பைச் சேமிக்கும்போது இட்ட கடவுச்சொல்லை உள்ளிடவும்."
 )

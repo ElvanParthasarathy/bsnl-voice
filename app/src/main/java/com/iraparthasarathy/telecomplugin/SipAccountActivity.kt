@@ -1,34 +1,40 @@
 package com.iraparthasarathy.telecomplugin
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.elvan.navil.Dimens
-import com.elvan.navil.ElvanActionCard
-import com.elvan.navil.ElvanAuthTextField
 import com.elvan.navil.ElvanLazyColumn
 import com.elvan.navil.ElvanSansFontFamily
 import com.elvan.navil.ElvanSettingsAnimatedExpand
@@ -37,12 +43,12 @@ import com.elvan.navil.ElvanSettingsDivider
 import com.elvan.navil.ElvanSettingsEditContainer
 import com.elvan.navil.ElvanSettingsRow
 import com.elvan.navil.ElvanSettingsSection
+import com.elvan.navil.ElvanSettingsTextField
 import com.elvan.navil.ElvanShell
 import com.elvan.navil.ElvanSnackbar
 import com.elvan.navil.LocalElvanTopSpacerHeight
 import com.elvan.navil.MaterialSymbols
 import com.elvan.navil.ShellColors
-import com.iraparthasarathy.sip.IraSecretBox
 import com.iraparthasarathy.sip.IraSipConfig
 import com.iraparthasarathy.telecomplugin.localization.K
 import com.iraparthasarathy.telecomplugin.localization.tr
@@ -50,11 +56,11 @@ import com.iraparthasarathy.telecomplugin.localization.trStatic
 
 /**
  * SIP Account settings matching Udukkai's `BankSettingsScreen.kt` 1:1:
- * - Each field (`SIP Server & Port`, `Username`, `Password`) shows as a clean read-only row
+ * - Every field (`SIP Server & Port`, `Username`, `Password`) shows as a clean read-only row
  *   with a circular Edit pencil button on the right.
- * - Tapping Edit smoothly expands an inline `ElvanSettingsEditContainer` with pill-shaped
- *   `ElvanAuthTextField` inputs and `Cancel` / `Save` pill buttons.
- * - Separate Backup & Restore card styled cleanly like Udukkai's Storage & Backup screen.
+ * - Tapping Edit smoothly expands an inline `ElvanSettingsEditContainer` with labeled
+ *   `ElvanSettingsTextField` inputs (label ABOVE every field!) and `Cancel` / `Save` lane.
+ * - Single-file smart Backup & Restore (save ONE `.bsnlbak` file / restore via normal file picker).
  */
 class SipAccountActivity : BaseElvanSubActivity() {
 
@@ -69,10 +75,17 @@ class SipAccountActivity : BaseElvanSubActivity() {
         var draftPort by remember { mutableStateOf("5060") }
         var draftUser by remember { mutableStateOf("") }
         var draftPass by remember { mutableStateOf("") }
+        var showDraftPass by remember { mutableStateOf(false) }
         var errorText by remember { mutableStateOf<String?>(null) }
 
-        var showExportSheet by remember { mutableStateOf(false) }
-        var showImportSheet by remember { mutableStateOf(false) }
+        // Single-file Backup & Restore dialog states
+        var showExportDialog by remember { mutableStateOf(false) }
+        var exportPass by remember { mutableStateOf("") }
+        var exportError by remember { mutableStateOf<String?>(null) }
+
+        var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
+        var importPass by remember { mutableStateOf("") }
+        var importError by remember { mutableStateOf<String?>(null) }
 
         fun persist(updated: IraSipConfig, reregister: Boolean = true) {
             val withDefaults = IraPluginHost.applyLockedDefaults(updated)
@@ -87,6 +100,29 @@ class SipAccountActivity : BaseElvanSubActivity() {
                 IraPluginHost.engine.register("sip-account-saved")
             }
             ElvanSnackbar.show(K.sipSavedToast.trStatic())
+        }
+
+        val createBackupLauncher = rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.CreateDocument("application/octet-stream")
+        ) { uri ->
+            if (uri == null) return@rememberLauncherForActivityResult
+            try {
+                val content = BsnlBackupFileHelper.buildBackupFileContent(cfg, exportPass)
+                BsnlBackupFileHelper.writeToUri(ctx, uri, content)
+                exportPass = ""
+                ElvanSnackbar.show(K.backupSavedFile.trStatic())
+            } catch (_: Exception) {
+                ElvanSnackbar.show(K.backupFailed.trStatic())
+            }
+        }
+
+        val openBackupLauncher = rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.OpenDocument()
+        ) { uri ->
+            if (uri == null) return@rememberLauncherForActivityResult
+            importPass = ""
+            importError = null
+            pendingImportUri = uri
         }
 
         ElvanShell(
@@ -111,7 +147,6 @@ class SipAccountActivity : BaseElvanSubActivity() {
                     Spacer(modifier = Modifier.height(LocalElvanTopSpacerHeight.current))
                 }
 
-                // Udukkai BankSettingsScreen-style inline editable card
                 item(key = "sip_fields") {
                     ElvanSettingsSection(colors = colors) {
                         // 1. SIP Server & Port
@@ -154,19 +189,22 @@ class SipAccountActivity : BaseElvanSubActivity() {
                                     },
                                     colors = colors
                                 ) {
-                                    ElvanAuthTextField(
+                                    ElvanSettingsTextField(
+                                        label = K.serverLabel.tr(),
                                         value = draftServer,
                                         onValueChange = { draftServer = it; errorText = null },
                                         placeholder = K.serverHint.tr(),
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
                                         colors = colors
                                     )
-                                    Spacer(Modifier.height(10.dp))
-                                    ElvanAuthTextField(
+                                    Spacer(Modifier.height(12.dp))
+                                    ElvanSettingsTextField(
+                                        label = K.portLabel.tr(),
                                         value = draftPort,
                                         onValueChange = { draftPort = it.filter(Char::isDigit).take(5); errorText = null },
                                         placeholder = K.portHint.tr(),
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                                        maxLength = 5,
                                         colors = colors
                                     )
                                     errorText?.let {
@@ -216,7 +254,8 @@ class SipAccountActivity : BaseElvanSubActivity() {
                                     },
                                     colors = colors
                                 ) {
-                                    ElvanAuthTextField(
+                                    ElvanSettingsTextField(
+                                        label = K.username.tr(),
                                         value = draftUser,
                                         onValueChange = { draftUser = it; errorText = null },
                                         placeholder = K.username.tr(),
@@ -247,6 +286,7 @@ class SipAccountActivity : BaseElvanSubActivity() {
                                     secondaryValue = K.passwordEncrypted.tr(),
                                     onEdit = {
                                         draftPass = cfg.password
+                                        showDraftPass = false
                                         errorText = null
                                         editingSection = "password"
                                     },
@@ -270,19 +310,29 @@ class SipAccountActivity : BaseElvanSubActivity() {
                                     },
                                     colors = colors
                                 ) {
-                                    ElvanAuthTextField(
+                                    ElvanSettingsTextField(
+                                        label = K.password.tr(),
                                         value = draftPass,
                                         onValueChange = { draftPass = it; errorText = null },
                                         placeholder = K.password.tr(),
-                                        isPassword = true,
+                                        visualTransformation = if (showDraftPass) VisualTransformation.None else PasswordVisualTransformation(),
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-                                        keyboardActions = KeyboardActions(onDone = {
-                                            if (draftPass.isNotEmpty()) {
-                                                errorText = null
-                                                editingSection = null
-                                                persist(cfg.copy(password = draftPass))
+                                        trailingIcon = {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(32.dp)
+                                                    .clip(RoundedCornerShape(50))
+                                                    .clickable { showDraftPass = !showDraftPass },
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(
+                                                    imageVector = if (showDraftPass) MaterialSymbols.Rounded.VisibilityOff else MaterialSymbols.Rounded.Visibility,
+                                                    contentDescription = null,
+                                                    tint = colors.textSecondary,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
                                             }
-                                        }),
+                                        },
                                         colors = colors
                                     )
                                     errorText?.let {
@@ -300,14 +350,18 @@ class SipAccountActivity : BaseElvanSubActivity() {
                     }
                 }
 
-                // Udukkai Storage & Backup style card (separate clear Export / Restore rows)
+                // Smart single-file Backup & Restore card (matching Udukkai Storage & Backup)
                 item(key = "sip_backup_card") {
                     ElvanSettingsSection(title = K.backupRestore.tr(), colors = colors) {
                         ElvanSettingsRow(
                             icon = MaterialSymbols.Rounded.CloudUpload,
                             title = K.exportBackupTitle.tr(),
                             description = K.exportBackupDesc.tr(),
-                            onClick = { showExportSheet = true },
+                            onClick = {
+                                exportPass = ""
+                                exportError = null
+                                showExportDialog = true
+                            },
                             colors = colors
                         )
                         ElvanSettingsDivider(colors = colors)
@@ -315,7 +369,7 @@ class SipAccountActivity : BaseElvanSubActivity() {
                             icon = MaterialSymbols.Rounded.Restore,
                             title = K.importBackupTitle.tr(),
                             description = K.importBackupDesc.tr(),
-                            onClick = { showImportSheet = true },
+                            onClick = { openBackupLauncher.launch(arrayOf("*/*")) },
                             colors = colors
                         )
                     }
@@ -323,73 +377,53 @@ class SipAccountActivity : BaseElvanSubActivity() {
             }
         }
 
-        if (showExportSheet) {
-            var pass by remember { mutableStateOf("") }
-            ElvanActionCard(
-                visible = true,
-                title = K.exportBackupTitle.tr(),
-                cancelText = K.cancel.tr(),
-                confirmText = K.copy.tr(),
-                onDismissRequest = { showExportSheet = false },
-                onConfirm = {
-                    try {
-                        val enc = IraSecretBox.exportBackup(cfg, pass)
-                        val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        cm.setPrimaryClip(ClipData.newPlainText("BSNL Voice Backup", enc))
-                        ElvanSnackbar.show(K.backupCopied.trStatic())
-                        showExportSheet = false
-                    } catch (_: Exception) {
-                        ElvanSnackbar.show(K.passphraseHint.trStatic())
-                    }
-                },
-                colors = colors
-            ) {
-                ElvanAuthTextField(
-                    value = pass,
-                    onValueChange = { pass = it },
-                    placeholder = K.passphraseHint.tr(),
-                    isPassword = true,
-                    colors = colors
-                )
-            }
-        }
+        BsnlPassphraseDialog(
+            visible = showExportDialog,
+            title = K.exportBackupTitle.tr(),
+            subtitle = K.backupSaveFileSubtitle.tr(),
+            confirmText = K.save.tr(),
+            passphrase = exportPass,
+            onPassphraseChange = { exportPass = it; exportError = null },
+            errorText = exportError,
+            onDismissRequest = { showExportDialog = false },
+            onConfirm = {
+                if (exportPass.length < 4) {
+                    exportError = K.passphraseHint.trStatic()
+                    return@BsnlPassphraseDialog
+                }
+                showExportDialog = false
+                createBackupLauncher.launch(BsnlBackupFileHelper.suggestedFileName())
+            },
+            colors = colors
+        )
 
-        if (showImportSheet) {
-            var pass by remember { mutableStateOf("") }
-            var code by remember { mutableStateOf("") }
-            ElvanActionCard(
-                visible = true,
-                title = K.importBackupTitle.tr(),
-                cancelText = K.cancel.tr(),
-                confirmText = K.save.tr(),
-                onDismissRequest = { showImportSheet = false },
-                onConfirm = {
-                    try {
-                        val restored = IraSecretBox.importBackup(code, pass, cfg)
-                        persist(restored, reregister = true)
-                        ElvanSnackbar.show(K.backupRestored.trStatic())
-                        showImportSheet = false
-                    } catch (_: Exception) {
-                        ElvanSnackbar.show(K.backupFailed.trStatic())
-                    }
-                },
-                colors = colors
-            ) {
-                ElvanAuthTextField(
-                    value = pass,
-                    onValueChange = { pass = it },
-                    placeholder = K.passphraseHint.tr(),
-                    isPassword = true,
-                    colors = colors
-                )
-                Spacer(Modifier.height(10.dp))
-                ElvanAuthTextField(
-                    value = code,
-                    onValueChange = { code = it },
-                    placeholder = K.backupCodeHint.tr(),
-                    colors = colors
-                )
-            }
-        }
+        val importUri = pendingImportUri
+        BsnlPassphraseDialog(
+            visible = importUri != null,
+            title = K.importBackupTitle.tr(),
+            subtitle = K.backupImportFileSubtitle.tr(),
+            confirmText = K.save.tr(),
+            passphrase = importPass,
+            onPassphraseChange = { importPass = it; importError = null },
+            errorText = importError,
+            onDismissRequest = { pendingImportUri = null },
+            onConfirm = {
+                if (importUri == null) return@BsnlPassphraseDialog
+                if (importPass.length < 4) {
+                    importError = K.passphraseHint.trStatic()
+                    return@BsnlPassphraseDialog
+                }
+                try {
+                    val raw = BsnlBackupFileHelper.readFromUri(ctx, importUri)
+                    val restored = BsnlBackupFileHelper.parseBackupFileContent(raw, importPass, cfg)
+                    persist(restored, reregister = true)
+                    pendingImportUri = null
+                    ElvanSnackbar.show(K.backupRestored.trStatic())
+                } catch (_: Exception) {
+                    importError = K.backupFailed.trStatic()
+                }
+            },
+            colors = colors
+        )
     }
 }

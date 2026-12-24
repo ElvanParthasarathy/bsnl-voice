@@ -526,7 +526,7 @@ fun BsnlPluginApp(
             },
             colors = colors
         ) {
-            NavilField(value = urlDraft, onValueChange = { urlDraft = it }, placeholder = K.rtdbUrlHint.tr(), colors = colors)
+            NavilField(label = K.rtdbUrlTitle.tr(), value = urlDraft, onValueChange = { urlDraft = it }, placeholder = K.rtdbUrlHint.tr(), colors = colors)
         }
     }
 
@@ -550,9 +550,10 @@ fun BsnlPluginApp(
             },
             colors = colors
         ) {
-            NavilField(value = srv, onValueChange = { srv = it }, placeholder = K.serverHint.tr(), colors = colors)
-            Spacer(Modifier.height(10.dp))
+            NavilField(label = K.serverLabel.tr(), value = srv, onValueChange = { srv = it }, placeholder = K.serverHint.tr(), colors = colors)
+            Spacer(Modifier.height(12.dp))
             NavilField(
+                label = K.portLabel.tr(),
                 value = port,
                 onValueChange = { port = it.filter(Char::isDigit) },
                 placeholder = K.portHint.tr(),
@@ -577,7 +578,7 @@ fun BsnlPluginApp(
             },
             colors = colors
         ) {
-            NavilField(value = user, onValueChange = { user = it }, placeholder = K.username.tr(), colors = colors)
+            NavilField(label = K.username.tr(), value = user, onValueChange = { user = it }, placeholder = K.username.tr(), colors = colors)
         }
     }
 
@@ -597,6 +598,7 @@ fun BsnlPluginApp(
             colors = colors
         ) {
             NavilField(
+                label = K.password.tr(),
                 value = pass,
                 onValueChange = { pass = it },
                 placeholder = K.password.tr(),
@@ -700,47 +702,115 @@ fun BsnlPluginApp(
     }
 
     if (showBackupSheet) {
-        var modeExport by remember { mutableStateOf(true) }
-        var pass by remember { mutableStateOf("") }
-        var code by remember { mutableStateOf("") }
-        ElvanActionCard(
-            visible = true,
-            title = K.backupRestore.tr(),
-            cancelText = K.cancel.tr(),
-            confirmText = if (modeExport) K.copy.tr() else K.save.tr(),
-            tertiaryText = if (modeExport) "Import" else "Export",
-            onTertiary = { modeExport = !modeExport },
-            onDismissRequest = { showBackupSheet = false },
+        var exportPass by remember { mutableStateOf("") }
+        var exportErr by remember { mutableStateOf<String?>(null) }
+        var pendingImportUri by remember { mutableStateOf<android.net.Uri?>(null) }
+        var importPass by remember { mutableStateOf("") }
+        var importErr by remember { mutableStateOf<String?>(null) }
+        var askingExportPass by remember { mutableStateOf(false) }
+
+        val createBackupLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+            contract = androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/octet-stream")
+        ) { uri ->
+            if (uri == null) {
+                showBackupSheet = false
+                return@rememberLauncherForActivityResult
+            }
+            try {
+                val content = BsnlBackupFileHelper.buildBackupFileContent(config, exportPass)
+                BsnlBackupFileHelper.writeToUri(ctx, uri, content)
+                ElvanSnackbar.show(K.backupSavedFile.trStatic())
+            } catch (_: Exception) {
+                ElvanSnackbar.show(K.backupFailed.trStatic())
+            }
+            showBackupSheet = false
+        }
+
+        val openBackupLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+            contract = androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+        ) { uri ->
+            if (uri == null) {
+                showBackupSheet = false
+                return@rememberLauncherForActivityResult
+            }
+            importPass = ""
+            importErr = null
+            pendingImportUri = uri
+        }
+
+        if (!askingExportPass && pendingImportUri == null) {
+            ElvanActionCard(
+                visible = true,
+                title = K.backupRestore.tr(),
+                cancelText = K.cancel.tr(),
+                confirmText = K.exportBackupTitle.tr(),
+                tertiaryText = K.importBackupTitle.tr(),
+                onTertiary = { openBackupLauncher.launch(arrayOf("*/*")) },
+                onDismissRequest = { showBackupSheet = false },
+                onConfirm = {
+                    exportPass = ""
+                    exportErr = null
+                    askingExportPass = true
+                },
+                colors = colors
+            ) {
+                Text(
+                    text = K.exportBackupDesc.tr() + " • " + K.importBackupDesc.tr(),
+                    style = TextStyle(fontFamily = LocalAppFontFamily.current, fontSize = 13.5.sp, lineHeight = 19.sp),
+                    color = colors.textSecondary
+                )
+            }
+        }
+
+        BsnlPassphraseDialog(
+            visible = askingExportPass,
+            title = K.exportBackupTitle.tr(),
+            subtitle = K.backupSaveFileSubtitle.tr(),
+            confirmText = K.save.tr(),
+            passphrase = exportPass,
+            onPassphraseChange = { exportPass = it; exportErr = null },
+            errorText = exportErr,
+            onDismissRequest = { askingExportPass = false; showBackupSheet = false },
             onConfirm = {
-                if (modeExport) {
-                    try {
-                        val enc = com.iraparthasarathy.sip.IraSecretBox.exportBackup(config, pass)
-                        val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        cm.setPrimaryClip(ClipData.newPlainText("BSNL Voice Backup", enc))
-                        ElvanSnackbar.show(K.backupCopied.trStatic())
-                        showBackupSheet = false
-                    } catch (_: Exception) {
-                        ElvanSnackbar.show(K.passphraseHint.trStatic())
-                    }
-                } else {
-                    try {
-                        val restored = com.iraparthasarathy.sip.IraSecretBox.importBackup(code, pass, config)
-                        onSaveConfig(restored, true)
-                        ElvanSnackbar.show(K.backupRestored.trStatic())
-                        showBackupSheet = false
-                    } catch (_: Exception) {
-                        ElvanSnackbar.show(K.backupFailed.trStatic())
-                    }
+                if (exportPass.length < 4) {
+                    exportErr = K.passphraseHint.trStatic()
+                    return@BsnlPassphraseDialog
+                }
+                askingExportPass = false
+                createBackupLauncher.launch(BsnlBackupFileHelper.suggestedFileName())
+            },
+            colors = colors
+        )
+
+        val uriToRestore = pendingImportUri
+        BsnlPassphraseDialog(
+            visible = uriToRestore != null,
+            title = K.importBackupTitle.tr(),
+            subtitle = K.backupImportFileSubtitle.tr(),
+            confirmText = K.save.tr(),
+            passphrase = importPass,
+            onPassphraseChange = { importPass = it; importErr = null },
+            errorText = importErr,
+            onDismissRequest = { pendingImportUri = null; showBackupSheet = false },
+            onConfirm = {
+                if (uriToRestore == null) return@BsnlPassphraseDialog
+                if (importPass.length < 4) {
+                    importErr = K.passphraseHint.trStatic()
+                    return@BsnlPassphraseDialog
+                }
+                try {
+                    val raw = BsnlBackupFileHelper.readFromUri(ctx, uriToRestore)
+                    val restored = BsnlBackupFileHelper.parseBackupFileContent(raw, importPass, config)
+                    onSaveConfig(restored, true)
+                    ElvanSnackbar.show(K.backupRestored.trStatic())
+                    pendingImportUri = null
+                    showBackupSheet = false
+                } catch (_: Exception) {
+                    importErr = K.backupFailed.trStatic()
                 }
             },
             colors = colors
-        ) {
-            NavilField(value = pass, onValueChange = { pass = it }, placeholder = K.passphraseHint.tr(), isPassword = true, colors = colors)
-            if (!modeExport) {
-                Spacer(Modifier.height(10.dp))
-                NavilField(value = code, onValueChange = { code = it }, placeholder = K.backupCodeHint.tr(), colors = colors)
-            }
-        }
+        )
     }
 }
 
@@ -1606,42 +1676,58 @@ internal fun NavilField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String,
+    label: String = "",
     keyboardType: KeyboardType = KeyboardType.Text,
     isPassword: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
     colors: ShellColors
 ) {
     val ff = LocalAppFontFamily.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(colors.iconBg)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(modifier = Modifier.weight(1f)) {
-            if (value.isEmpty()) {
-                Text(
-                    text = placeholder,
-                    style = TextStyle(fontFamily = ff, fontSize = 15.sp),
-                    color = colors.textSecondary
-                )
-            }
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                singleLine = true,
-                textStyle = TextStyle(fontFamily = ff, fontSize = 15.sp, color = colors.textPrimary),
-                cursorBrush = SolidColor(colors.link),
-                keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-                visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None,
-                modifier = Modifier.fillMaxWidth()
+    Column(modifier = Modifier.fillMaxWidth()) {
+        if (label.isNotBlank()) {
+            Text(
+                text = label,
+                style = TextStyle(
+                    fontFamily = ff,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Normal,
+                    letterSpacing = 0.3.sp
+                ),
+                color = colors.textPrimary.copy(alpha = 0.55f),
+                modifier = Modifier.padding(start = 16.dp, bottom = 6.dp)
             )
         }
-        if (trailing != null) {
-            Spacer(Modifier.width(8.dp))
-            trailing()
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(100.dp))
+                .background(colors.iconBg)
+                .padding(horizontal = 20.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(modifier = Modifier.weight(1f)) {
+                if (value.isEmpty()) {
+                    Text(
+                        text = placeholder,
+                        style = TextStyle(fontFamily = ff, fontSize = 15.sp),
+                        color = colors.textSecondary
+                    )
+                }
+                BasicTextField(
+                    value = value,
+                    onValueChange = onValueChange,
+                    singleLine = true,
+                    textStyle = TextStyle(fontFamily = ff, fontSize = 15.sp, color = colors.textPrimary),
+                    cursorBrush = SolidColor(colors.link),
+                    keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+                    visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            if (trailing != null) {
+                Spacer(Modifier.width(8.dp))
+                trailing()
+            }
         }
     }
 }

@@ -599,8 +599,9 @@ class CallRecordingActivity : BaseElvanSubActivity() {
         val cfg = configState
 
         var recordings by remember { mutableStateOf(emptyList<IraRecordingInfo>()) }
-        var showWipeSheet by remember { mutableStateOf(false) }
-        var showFormatSheet by remember { mutableStateOf(false) }
+        var editingSection by remember { mutableStateOf<String?>(null) }
+        var draftFormat by remember { mutableStateOf(cfg.recordFormat) }
+        var draftWipeDays by remember { mutableStateOf(cfg.recordingAutoDeleteDays) }
 
         fun updateConfig(updated: IraSipConfig) {
             val withHost = IraPluginHost.applyLockedDefaults(updated)
@@ -613,11 +614,13 @@ class CallRecordingActivity : BaseElvanSubActivity() {
             recordings = IraCallRecorder.listRecordings(ctx)
         }
 
-        val wipeLabel = when (cfg.recordingAutoDeleteDays) {
+        @Composable
+        fun wipeDaysLabel(days: Int) = when (days) {
             30 -> K.days30.tr()
             90 -> K.days90.tr()
             else -> K.keepForever.tr()
         }
+        val wipeLabel = wipeDaysLabel(cfg.recordingAutoDeleteDays)
         val formatLabel = if (cfg.recordFormat == IraRecordFormat.WAV) K.recFormatWav.tr() else K.recFormatM4a.tr()
         val totalMb = remember(recordings) {
             String.format(Locale.US, "%.1f MB", recordings.sumOf { it.sizeBytes } / (1024.0 * 1024.0))
@@ -660,7 +663,7 @@ class CallRecordingActivity : BaseElvanSubActivity() {
                     )
                 }
 
-                // Card 1: Recording settings with Udukkai Bank/Address circular Edit buttons
+                // Card 1: Recording settings — Udukkai inline Edit -> Cancel/Save + Pill Dropdown Menu!
                 item(key = "rec_options") {
                     DisabledSectionBox(enabled = cfg.autoRecordCalls) {
                         ElvanSettingsSection(title = K.secRecordingSettings.tr(), colors = colors) {
@@ -679,18 +682,93 @@ class CallRecordingActivity : BaseElvanSubActivity() {
                                 colors = colors
                             )
                             ElvanSettingsDivider(colors = colors)
-                            com.elvan.navil.ElvanSettingsDisplayRow(
-                                title = K.recFormat.tr(),
-                                primaryValue = formatLabel,
-                                onEdit = { showFormatSheet = true },
-                                colors = colors
+                            com.elvan.navil.ElvanSettingsAnimatedExpand(
+                                isEditing = editingSection == "format",
+                                displayContent = {
+                                    com.elvan.navil.ElvanSettingsDisplayRow(
+                                        title = K.recFormat.tr(),
+                                        primaryValue = formatLabel,
+                                        onEdit = {
+                                            draftFormat = cfg.recordFormat
+                                            editingSection = "format"
+                                        },
+                                        colors = colors
+                                    )
+                                },
+                                editContent = {
+                                    com.elvan.navil.ElvanSettingsEditContainer(
+                                        title = K.recFormat.tr(),
+                                        cancelText = K.cancel.tr(),
+                                        saveText = K.save.tr(),
+                                        onCancel = { editingSection = null },
+                                        onSave = {
+                                            updateConfig(cfg.copy(recordFormat = draftFormat))
+                                            editingSection = null
+                                        },
+                                        colors = colors
+                                    ) {
+                                        ElvanDropdownPillField(
+                                            label = K.recFormat.tr(),
+                                            selectedLabel = if (draftFormat == IraRecordFormat.WAV) K.recFormatWav.tr() else K.recFormatM4a.tr(),
+                                            options = listOf(
+                                                Triple(IraRecordFormat.M4A, K.recFormatM4a.tr(), MaterialSymbols.Rounded.Mic),
+                                                Triple(IraRecordFormat.WAV, K.recFormatWav.tr(), MaterialSymbols.Rounded.Tune)
+                                            ),
+                                            onSelect = { draftFormat = it },
+                                            colors = colors
+                                        )
+                                    }
+                                }
                             )
                             ElvanSettingsDivider(colors = colors)
-                            com.elvan.navil.ElvanSettingsDisplayRow(
-                                title = K.autoDelete.tr(),
-                                primaryValue = wipeLabel,
-                                onEdit = { showWipeSheet = true },
-                                colors = colors
+                            com.elvan.navil.ElvanSettingsAnimatedExpand(
+                                isEditing = editingSection == "wipe",
+                                displayContent = {
+                                    com.elvan.navil.ElvanSettingsDisplayRow(
+                                        title = K.autoDelete.tr(),
+                                        primaryValue = wipeLabel,
+                                        onEdit = {
+                                            draftWipeDays = cfg.recordingAutoDeleteDays
+                                            editingSection = "wipe"
+                                        },
+                                        colors = colors
+                                    )
+                                },
+                                editContent = {
+                                    com.elvan.navil.ElvanSettingsEditContainer(
+                                        title = K.autoDelete.tr(),
+                                        cancelText = K.cancel.tr(),
+                                        saveText = K.save.tr(),
+                                        onCancel = { editingSection = null },
+                                        onSave = {
+                                            val days = draftWipeDays
+                                            updateConfig(cfg.copy(recordingAutoDeleteDays = days))
+                                            editingSection = null
+                                            if (days > 0) {
+                                                Thread {
+                                                    val removed = IraCallRecorder.purgeOlderThan(ctx.applicationContext, days)
+                                                    if (removed > 0) {
+                                                        runOnUiThread { refreshTick++ }
+                                                        ElvanSnackbar.show(K.removedOld.trStatic(removed))
+                                                    }
+                                                }.start()
+                                            }
+                                        },
+                                        colors = colors
+                                    ) {
+                                        ElvanDropdownPillField(
+                                            label = K.autoDelete.tr(),
+                                            selectedLabel = wipeDaysLabel(draftWipeDays),
+                                            options = listOf(
+                                                Triple(30, K.days30.tr(), MaterialSymbols.Rounded.Delete),
+                                                Triple(90, K.days90.tr(), MaterialSymbols.Rounded.Delete),
+                                                Triple(0, K.keepForever.tr(), MaterialSymbols.Rounded.CheckCircle)
+                                            ),
+                                            onSelect = { draftWipeDays = it },
+                                            colors = colors
+                                        )
+                                    }
+                                }
                             )
                             ElvanSettingsDivider(colors = colors)
                             StaticInfoRow(
@@ -717,44 +795,6 @@ class CallRecordingActivity : BaseElvanSubActivity() {
                 }
             }
         }
-
-        ElvanSelectionSheet(
-            visible = showWipeSheet,
-            title = K.autoDelete.tr(),
-            items = listOf(
-                ElvanSelectionItem(30, K.days30.tr()),
-                ElvanSelectionItem(90, K.days90.tr()),
-                ElvanSelectionItem(0, K.keepForever.tr())
-            ),
-            selected = cfg.recordingAutoDeleteDays,
-            onSelected = { days ->
-                updateConfig(cfg.copy(recordingAutoDeleteDays = days))
-                if (days > 0) {
-                    Thread {
-                        val removed = IraCallRecorder.purgeOlderThan(ctx.applicationContext, days)
-                        if (removed > 0) {
-                            runOnUiThread { refreshTick++ }
-                            ElvanSnackbar.show(K.removedOld.trStatic(removed))
-                        }
-                    }.start()
-                }
-            },
-            onDismissRequest = { showWipeSheet = false },
-            colors = colors
-        )
-
-        ElvanSelectionSheet(
-            visible = showFormatSheet,
-            title = K.recFormat.tr(),
-            items = listOf(
-                ElvanSelectionItem(IraRecordFormat.M4A, K.recFormatM4a.tr()),
-                ElvanSelectionItem(IraRecordFormat.WAV, K.recFormatWav.tr())
-            ),
-            selected = cfg.recordFormat,
-            onSelected = { updateConfig(cfg.copy(recordFormat = it)) },
-            onDismissRequest = { showFormatSheet = false },
-            colors = colors
-        )
     }
 }
 

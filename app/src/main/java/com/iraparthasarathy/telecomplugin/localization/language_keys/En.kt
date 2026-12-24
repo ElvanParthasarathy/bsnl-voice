@@ -421,12 +421,18 @@ val en: Map<String, String> = mapOf(
     K.selectAll to "Select all",
     K.deselectAll to "Deselect all",
     K.swipeDownToClose to "Swipe down to close",
-    K.exportBackupTitle to "Export backup",
-    K.exportBackupDesc to "Copy an encrypted backup code",
-    K.importBackupTitle to "Restore from backup",
-    K.importBackupDesc to "Paste a backup code from another phone",
+    K.exportBackupTitle to "Save backup file",
+    K.exportBackupDesc to "Save one encrypted .bsnlbak file",
+    K.importBackupTitle to "Restore from file",
+    K.importBackupDesc to "Pick a .bsnlbak backup file to restore",
     K.turnOffLineConfirmTitle to "Turn off active line?",
     K.turnOffLineConfirmMsg to "This turns Off BSNL Voice on every family device.",
     K.updateUpToDateInline to "App is up to date · v{0}",
-    K.updateAvailableInline to "New update v{0} available (Tap)"
+    K.updateAvailableInline to "New update v{0} available (Tap)",
+    K.serverLabel to "SIP server",
+    K.portLabel to "Port",
+    K.passphraseLabel to "Backup password",
+    K.backupSavedFile to "Backup file saved",
+    K.backupSaveFileSubtitle to "Set a password (min 4 chars), then choose where to save your .bsnlbak file.",
+    K.backupImportFileSubtitle to "Enter the password used when this backup file was saved."
 )

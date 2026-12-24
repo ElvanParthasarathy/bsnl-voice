@@ -12,8 +12,8 @@ android {
         applicationId = "com.iraps.bsnl.kural"
         minSdk = 26
         targetSdk = 36
-        versionCode = (project.findProperty("overrideVersionCode") as? String)?.toIntOrNull() ?: 14
-        versionName = (project.findProperty("overrideVersionName") as? String)?.takeIf { it.isNotBlank() } ?: "1.2.1"
+        versionCode = (project.findProperty("overrideVersionCode") as? String)?.toIntOrNull() ?: 15
+        versionName = (project.findProperty("overrideVersionName") as? String)?.takeIf { it.isNotBlank() } ?: "1.2.2"
         buildConfigField("String", "GITHUB_RELEASES_REPO", "\"ElvanParthasarathy/bsnl-voice\"")
         buildConfigField("Boolean", "HAS_IN_APP_UPDATER", "true")
         buildConfigField("Boolean", "IS_PLAY_STORE_BUILD", "false")

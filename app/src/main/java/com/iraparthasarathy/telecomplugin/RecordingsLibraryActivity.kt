@@ -246,6 +246,24 @@ class RecordingsLibraryActivity : BaseElvanSubActivity() {
                 onBack = {
                     if (selectionMode) selectedIds.clear() else onBack()
                 },
+                hasActions = !selectionMode && recordings.isNotEmpty(),
+                actions = {
+                    // Exact Udukkai top-bar search icon chrome opening FloatingSearchOverlay
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .clickable { searchOpen = true },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = MaterialSymbols.Rounded.Search,
+                            contentDescription = K.searchRecordings.tr(),
+                            tint = colors.textPrimary,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                },
                 hasFloatingBar = selectionMode || activeItem != null,
                 floatingBar = {
                     AnimatedContent(
@@ -312,9 +330,9 @@ class RecordingsLibraryActivity : BaseElvanSubActivity() {
                         Spacer(modifier = Modifier.height(LocalElvanTopSpacerHeight.current))
                     }
 
-                    // Top Search Bar (when not selecting) OR Select All strip (when selecting)
-                    item(key = "top_controls") {
-                        if (selectionMode) {
+                    // Select All strip when selecting (search moved to top-bar icon just like Udukkai)
+                    if (selectionMode) {
+                        item(key = "top_controls") {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -348,32 +366,6 @@ class RecordingsLibraryActivity : BaseElvanSubActivity() {
                                             .padding(horizontal = 14.dp, vertical = 7.dp)
                                     )
                                 }
-                            }
-                        } else if (recordings.isNotEmpty()) {
-                            // Clean top search trigger (opens search overlay normally — bottom stays free for player)
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(48.dp)
-                                    .clip(CircleShape)
-                                    .background(colors.surface)
-                                    .clickable { searchOpen = true }
-                                    .padding(horizontal = 16.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = MaterialSymbols.Rounded.Search,
-                                    contentDescription = K.searchRecordings.tr(),
-                                    tint = colors.textSecondary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                Spacer(Modifier.width(10.dp))
-                                Text(
-                                    text = K.searchRecordings.tr(),
-                                    style = TextStyle(fontFamily = ff, fontSize = 15.sp),
-                                    color = colors.textSecondary.copy(alpha = 0.72f),
-                                    modifier = Modifier.weight(1f)
-                                )
                             }
                         }
                     }
@@ -699,13 +691,13 @@ private fun SwipeDismissAudioPlayerBar(
                 color = colors.floatingBorder.copy(alpha = if (colors.isDark) 0.16f else 0.6f),
                 shape = RoundedCornerShape(26.dp)
             )
-            .padding(start = 18.dp, end = 14.dp, top = 8.dp, bottom = 10.dp)
+            .padding(horizontal = 18.dp, vertical = 12.dp)
     ) {
         // Subtle YouTube-style drag pill indicator (swipe down to close)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 8.dp),
+                .padding(bottom = 10.dp),
             contentAlignment = Alignment.Center
         ) {
             Box(
@@ -717,31 +709,26 @@ private fun SwipeDismissAudioPlayerBar(
             )
         }
 
+        // Row 1: Title + playback speed pill
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = TextStyle(fontFamily = ff, fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
-                    color = colors.textPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = if (controller.isBuffering) K.playbackLoading.tr() else "${formatDurationMs(pos)} / ${formatDurationMs(dur)}",
-                    style = TextStyle(fontFamily = ff, fontSize = 12.sp),
-                    color = colors.textSecondary
-                )
-            }
+            Text(
+                text = title,
+                style = TextStyle(fontFamily = ff, fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
+                color = colors.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
             Box(
                 modifier = Modifier
                     .clip(CircleShape)
                     .background(colors.iconBg)
                     .clickable { controller.cycleSpeed() }
-                    .padding(horizontal = 10.dp, vertical = 7.dp),
+                    .padding(horizontal = 11.dp, vertical = 6.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -750,44 +737,11 @@ private fun SwipeDismissAudioPlayerBar(
                     color = colors.textPrimary
                 )
             }
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(colors.iconBg)
-                    .clickable { controller.skipBy(-10_000L) },
-                contentAlignment = Alignment.Center
-            ) {
-                Text("-10", style = TextStyle(fontFamily = ff, fontSize = 11.sp, fontWeight = FontWeight.Bold), color = colors.textPrimary)
-            }
-            // Large, unmistakable Play / Pause button (48.dp)
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .background(colors.accent)
-                    .clickable { controller.toggleCurrent() },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = if (controller.isPlaying) ComposeSymbols.RoundedFilled.Pause else ComposeSymbols.RoundedFilled.Play_arrow,
-                    contentDescription = if (controller.isPlaying) K.pause.tr() else K.play.tr(),
-                    tint = if (colors.isDark) Color.Black else Color.White,
-                    modifier = Modifier.size(28.dp)
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(colors.iconBg)
-                    .clickable { controller.skipBy(10_000L) },
-                contentAlignment = Alignment.Center
-            ) {
-                Text("+10", style = TextStyle(fontFamily = ff, fontSize = 11.sp, fontWeight = FontWeight.Bold), color = colors.textPrimary)
-            }
         }
 
+        Spacer(Modifier.height(10.dp))
+
+        // Row 2: Seek slider with generous breathing room above & below (never hits Play/Pause!)
         val sliderColors = SliderDefaults.colors(
             thumbColor = colors.link,
             activeTrackColor = colors.link,
@@ -807,7 +761,70 @@ private fun SwipeDismissAudioPlayerBar(
             },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(28.dp)
+                .height(26.dp)
         )
+        Spacer(Modifier.height(2.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 2.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = if (controller.isBuffering) K.playbackLoading.tr() else formatDurationMs(pos),
+                style = TextStyle(fontFamily = ff, fontSize = 11.5.sp),
+                color = colors.textSecondary
+            )
+            Text(
+                text = formatDurationMs(dur),
+                style = TextStyle(fontFamily = ff, fontSize = 11.5.sp),
+                color = colors.textSecondary
+            )
+        }
+
+        Spacer(Modifier.height(8.dp))
+
+        // Row 3: Centered playback controls with clean gaps (-10s, Play/Pause, +10s)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(colors.iconBg)
+                    .clickable { controller.skipBy(-10_000L) },
+                contentAlignment = Alignment.Center
+            ) {
+                Text("-10", style = TextStyle(fontFamily = ff, fontSize = 11.5.sp, fontWeight = FontWeight.Bold), color = colors.textPrimary)
+            }
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(colors.accent)
+                    .clickable { controller.toggleCurrent() },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = if (controller.isPlaying) ComposeSymbols.RoundedFilled.Pause else ComposeSymbols.RoundedFilled.Play_arrow,
+                    contentDescription = if (controller.isPlaying) K.pause.tr() else K.play.tr(),
+                    tint = if (colors.isDark) Color.Black else Color.White,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(colors.iconBg)
+                    .clickable { controller.skipBy(10_000L) },
+                contentAlignment = Alignment.Center
+            ) {
+                Text("+10", style = TextStyle(fontFamily = ff, fontSize = 11.5.sp, fontWeight = FontWeight.Bold), color = colors.textPrimary)
+            }
+        }
     }
 }
