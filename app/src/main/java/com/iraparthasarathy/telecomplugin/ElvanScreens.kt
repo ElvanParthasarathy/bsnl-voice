@@ -175,52 +175,54 @@ fun BsnlPluginApp(
     BackHandler(enabled = searchOpen) { searchOpen = false }
 
     val searchEntries = remember(AppLangStore.current, AppLangStore.themeMode) {
+        val taL = AppLang.TAMIL
+        val enL = AppLang.ENGLISH
         listOf(
-            FloatingSearchEntry("பதிவு நிலை", "Registration", "நிலை மற்றும் அழைப்பு", "Status & Calling", MaterialSymbols.Rounded.CheckCircle, listOf("register", "status", "200", "wifi", "sip")) {
+            FloatingSearchEntry(K.registration.trWithLang(taL), K.registration.trWithLang(enL), K.secStatus.trWithLang(taL), K.secStatus.trWithLang(enL), MaterialSymbols.Rounded.CheckCircle, listOf("register", "status", "200", "wifi", "sip")) {
                 if (engineEnabled) IraPluginHost.engine.register("search-tap") else ctx.startActivity(Intent(ctx, TestLineActivity::class.java))
             },
-            FloatingSearchEntry("அழைப்புக் கணக்கு", "Calling account", "நிலை மற்றும் அழைப்பு", "Status & Calling", MaterialSymbols.Rounded.Call, listOf("calling account", "sim", "dialer", "enable", "phoneaccount")) {
+            FloatingSearchEntry(K.callingAccount.trWithLang(taL), K.callingAccount.trWithLang(enL), K.secStatus.trWithLang(taL), K.secStatus.trWithLang(enL), MaterialSymbols.Rounded.Call, listOf("calling account", "sim", "dialer", "enable", "phoneaccount")) {
                 onOpenCallingAccounts()
             },
-            FloatingSearchEntry("SIP கணக்கு", "SIP account", "கணக்குகள்", "Accounts", MaterialSymbols.Rounded.Storage, listOf("server", "port", "ip", "5060", "proxy", "domain", "username", "password", "auth", "sip")) {
+            FloatingSearchEntry(K.sipAccountTitle.trWithLang(taL), K.sipAccountTitle.trWithLang(enL), K.secAccounts.trWithLang(taL), K.secAccounts.trWithLang(enL), MaterialSymbols.Rounded.Storage, listOf("server", "port", "ip", "5060", "proxy", "domain", "username", "password", "auth", "sip", "வழங்கி", "வாயில்")) {
                 ctx.startActivity(Intent(ctx, SipAccountActivity::class.java))
             },
-            FloatingSearchEntry("Backup / Restore", "Backup / restore", "SIP கணக்கு", "SIP Account", MaterialSymbols.Rounded.Lock, listOf("backup", "restore", "export", "import", "transfer", "phone")) {
+            FloatingSearchEntry(K.backupRestore.trWithLang(taL), K.backupRestore.trWithLang(enL), K.secAccount.trWithLang(taL), K.secAccount.trWithLang(enL), MaterialSymbols.Rounded.Lock, listOf("backup", "restore", "export", "import", "transfer", "phone", "காப்பு", "மீட்பு")) {
                 showBackupSheet = true
             },
-            FloatingSearchEntry("Call recording", "Call recording", "கருவிகள்", "Tools", MaterialSymbols.Rounded.Mic, listOf("record", "wav", "m4a", "aac", "stereo", "mono", "30", "auto delete", "player")) {
+            FloatingSearchEntry(K.callRecording.trWithLang(taL), K.callRecording.trWithLang(enL), K.secTools.trWithLang(taL), K.secTools.trWithLang(enL), MaterialSymbols.Rounded.Mic, listOf("record", "wav", "m4a", "aac", "stereo", "mono", "30", "auto delete", "player", "பதிவு")) {
                 ctx.startActivity(Intent(ctx, CallRecordingActivity::class.java))
             },
-            FloatingSearchEntry("நம்பகத்தன்மை", "Reliability", "கருவிகள்", "Tools", MaterialSymbols.Rounded.Sync, listOf("drop alert", "offline", "battery", "background", "reliability")) {
+            FloatingSearchEntry(K.audioCalling.trWithLang(taL), K.audioCalling.trWithLang(enL), K.secTools.trWithLang(taL), K.secTools.trWithLang(enL), MaterialSymbols.Rounded.Sync, listOf("drop alert", "offline", "battery", "background", "reliability", "மின்கலம்")) {
                 ctx.startActivity(Intent(ctx, AudioCallingActivity::class.java))
             },
-            FloatingSearchEntry("Test line", "Test line", "கருவிகள்", "Tools", MaterialSymbols.Rounded.CheckCircle, listOf("test", "diagnostic", "rtt", "check", "log", "logs")) {
+            FloatingSearchEntry(K.testLine.trWithLang(taL), K.testLine.trWithLang(enL), K.secTools.trWithLang(taL), K.secTools.trWithLang(enL), MaterialSymbols.Rounded.CheckCircle, listOf("test", "diagnostic", "rtt", "check", "log", "logs", "சரிபார்ப்பு")) {
                 ctx.startActivity(Intent(ctx, TestLineActivity::class.java))
             },
-            FloatingSearchEntry("தோற்றம்", "Display", "மேலும்", "More", MaterialSymbols.Rounded.LightMode, listOf("display", "theme", "light", "dark", "mode", "system", "appearance", "தோற்றம்")) {
+            FloatingSearchEntry(K.display.trWithLang(taL), K.display.trWithLang(enL), K.secMore.trWithLang(taL), K.secMore.trWithLang(enL), MaterialSymbols.Rounded.LightMode, listOf("display", "theme", "light", "dark", "mode", "system", "appearance", "தோற்றம்")) {
                 ctx.startActivity(Intent(ctx, DisplayActivity::class.java))
             },
-            FloatingSearchEntry("மொழி", "Language", "மேலும்", "More", MaterialSymbols.Rounded.Translate, listOf("language", "tamil", "english", "device", "auto", "தமிழ்", "மொழி")) {
+            FloatingSearchEntry(K.languageTitle.trWithLang(taL), K.languageTitle.trWithLang(enL), K.secMore.trWithLang(taL), K.secMore.trWithLang(enL), MaterialSymbols.Rounded.Translate, listOf("language", "tamil", "english", "device", "auto", "தமிழ்", "மொழி")) {
                 ctx.startActivity(Intent(ctx, LanguageActivity::class.java))
             },
-            FloatingSearchEntry("செயலி பற்றி", "About app", "பற்றி", "About", MaterialSymbols.Rounded.Info, listOf("about", "version", "build", "package", "engine", "iraps")) {
+            FloatingSearchEntry(K.aboutApp.trWithLang(taL), K.aboutApp.trWithLang(enL), K.about.trWithLang(taL), K.about.trWithLang(enL), MaterialSymbols.Rounded.Info, listOf("about", "version", "build", "package", "engine", "iraps", "செயலி")) {
                 ctx.startActivity(Intent(ctx, AboutAppActivity::class.java))
             },
             *(if (BuildConfig.HAS_IN_APP_UPDATER) arrayOf(
-                FloatingSearchEntry("செயலி புதுப்பிப்பு", "Software update", "பற்றி", "About", MaterialSymbols.Rounded.Download, listOf("update", "software", "release", "github", "version", "புதுப்பிப்பு")) {
+                FloatingSearchEntry(K.softwareUpdateTitle.trWithLang(taL), K.softwareUpdateTitle.trWithLang(enL), K.about.trWithLang(taL), K.about.trWithLang(enL), MaterialSymbols.Rounded.Download, listOf("update", "software", "release", "github", "version", "புதுப்பிப்பு")) {
                     AppUpdate.openUpdateScreen(ctx)
                 }
             ) else emptyArray()),
-            FloatingSearchEntry("IraPs Ondru", "IraPs Ondru", "பற்றி", "About", MaterialSymbols.Rounded.BusinessCenter, listOf("developer", "company", "iraps", "ondru", "ui", "contact", "email", "github")) {
+            FloatingSearchEntry(K.elvanNavil.trWithLang(taL), K.elvanNavil.trWithLang(enL), K.about.trWithLang(taL), K.about.trWithLang(enL), MaterialSymbols.Rounded.BusinessCenter, listOf("developer", "company", "iraps", "ondru", "ui", "contact", "email", "github")) {
                 ctx.startActivity(Intent(ctx, AboutDeveloperActivity::class.java))
             },
-            FloatingSearchEntry("Privacy Policy", "Privacy policy", "சட்ட விவரங்கள்", "Legal", MaterialSymbols.Rounded.Lock, listOf("privacy", "policy", "data", "local", "recordings")) {
+            FloatingSearchEntry(K.privacyPolicy.trWithLang(taL), K.privacyPolicy.trWithLang(enL), K.legalSection.trWithLang(taL), K.legalSection.trWithLang(enL), MaterialSymbols.Rounded.Lock, listOf("privacy", "policy", "data", "local", "recordings", "தனியுரிமை")) {
                 ctx.startActivity(Intent(ctx, PrivacyActivity::class.java))
             },
-            FloatingSearchEntry("Terms of Use", "Terms of use", "சட்ட விவரங்கள்", "Legal", MaterialSymbols.Rounded.Description, listOf("terms", "use", "legal", "bsnl", "ftth", "consent")) {
+            FloatingSearchEntry(K.termsOfUse.trWithLang(taL), K.termsOfUse.trWithLang(enL), K.legalSection.trWithLang(taL), K.legalSection.trWithLang(enL), MaterialSymbols.Rounded.Description, listOf("terms", "use", "legal", "bsnl", "ftth", "consent", "நெறிகள்")) {
                 ctx.startActivity(Intent(ctx, TermsActivity::class.java))
             },
-            FloatingSearchEntry("Open-source licences", "Open-source licences", "சட்ட விவரங்கள்", "Legal", MaterialSymbols.Rounded.Code, listOf("license", "licence", "apache", "kotlin", "compose", "ondru", "iraps", "g711")) {
+            FloatingSearchEntry(K.openSourceLicences.trWithLang(taL), K.openSourceLicences.trWithLang(enL), K.legalSection.trWithLang(taL), K.legalSection.trWithLang(enL), MaterialSymbols.Rounded.Code, listOf("license", "licence", "apache", "kotlin", "compose", "ondru", "iraps", "g711", "உரிமங்கள்")) {
                 ctx.startActivity(Intent(ctx, LicencesActivity::class.java))
             }
         )
