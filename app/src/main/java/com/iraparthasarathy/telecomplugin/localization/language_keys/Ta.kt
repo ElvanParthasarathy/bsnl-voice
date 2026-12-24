@@ -414,5 +414,19 @@ val ta: Map<String, String> = mapOf(
     K.activeOnOtherPhone to "{0}-இல் இயங்குகிறது • இங்கே OFF",
     K.handoffNotificationText to "BSNL குரல் {0}-க்கு மாற்றப்பட்டது — இங்கே OFF செய்யப்பட்டது.",
     K.remoteEnabledNotificationText to "{0}-ஆல் BSNL குரல் இங்கே ON செய்யப்பட்டது.",
-    K.remoteTurnedOffNotificationText to "{0}-ஆல் BSNL குரல் இங்கே OFF செய்யப்பட்டது."
+    K.remoteTurnedOffNotificationText to "{0}-ஆல் BSNL குரல் இங்கே OFF செய்யப்பட்டது.",
+    K.recordedCallsTitle to "பதிவு செய்யப்பட்ட அழைப்புகள்",
+    K.openRecordingsDesc to "{0} பதிவுகள் • {1}",
+    K.selectedCount to "{0} தேர்ந்தெடுக்கப்பட்டது",
+    K.selectAll to "அனைத்தையும் தேர்",
+    K.deselectAll to "அனைத்தையும் நீக்கு",
+    K.swipeDownToClose to "மூட கீழே இழுக்கவும்",
+    K.exportBackupTitle to "Backup ஏற்றுமதி",
+    K.exportBackupDesc to "குறியாக்கிய Backup குறியீட்டை நகலெடுக்கவும்",
+    K.importBackupTitle to "Backup மீட்டெடு",
+    K.importBackupDesc to "மற்றொரு போனிலிருந்து பெற்ற குறியீட்டை ஒட்டவும்",
+    K.turnOffLineConfirmTitle to "இயங்கும் இணைப்பை நிறுத்தவா?",
+    K.turnOffLineConfirmMsg to "எல்லாக் குடும்பச் சாதனங்களிலும் BSNL குரல் OFF ஆகும்.",
+    K.updateUpToDateInline to "நிகழ்காலப் பதிப்பில் உள்ளது · v{0}",
+    K.updateAvailableInline to "புதிய பதிப்பு v{0} உள்ளது (தட்டுக)"
 )

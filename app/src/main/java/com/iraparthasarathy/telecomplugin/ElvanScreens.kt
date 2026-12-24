@@ -970,26 +970,10 @@ private fun HomeScreen(
                 }
             }
 
-            // Card 6: About (flattened directly like Udukkai SettingsScreenShell.kt)
+            // Card 6: About (exact Udukkai SettingsScreenShell.kt — update lives inline inside About app)
             item(key = "sec_about") {
                 val aboutCtx = LocalContext.current
                 ElvanSettingsSection(title = K.secAbout.tr(), colors = colors) {
-                    if (BuildConfig.HAS_IN_APP_UPDATER) {
-                        val availVer = AppUpdate.availableVersion
-                        val updateDesc = when {
-                            availVer != null -> K.updateAvailableTitle.tr(availVer)
-                            AppUpdate.checking -> K.updateChecking.tr()
-                            else -> "${K.updateUpToDateTitle.tr()} • v${BuildConfig.VERSION_NAME}"
-                        }
-                        ElvanSettingsRow(
-                            icon = MaterialSymbols.Rounded.Download,
-                            title = K.softwareUpdateTitle.tr(),
-                            description = updateDesc,
-                            onClick = { AppUpdate.openUpdateScreen(aboutCtx) },
-                            colors = colors
-                        )
-                        ElvanSettingsDivider(colors = colors)
-                    }
                     ElvanSettingsRow(
                         icon = MaterialSymbols.Rounded.Info,
                         title = K.aboutApp.tr(),
@@ -1297,22 +1281,7 @@ internal fun AboutAppPage(
 
             if (BuildConfig.HAS_IN_APP_UPDATER) {
                 item(key = "about_software_update_section") {
-                    val ctx = LocalContext.current
-                    val availVer = AppUpdate.availableVersion
-                    val statusDesc = when {
-                        availVer != null -> K.updateAvailableTitle.tr(availVer)
-                        AppUpdate.checking -> K.updateChecking.tr()
-                        else -> "${K.updateUpToDateTitle.tr()} · v${BuildConfig.VERSION_NAME}"
-                    }
-                    ElvanSettingsSection(colors = colors) {
-                        ElvanSettingsRow(
-                            icon = MaterialSymbols.Rounded.Download,
-                            title = K.softwareUpdateTitle.tr(),
-                            description = statusDesc,
-                            onClick = { AppUpdate.openUpdateScreen(ctx) },
-                            colors = colors
-                        )
-                    }
+                    PlatformUpdateSection(colors = colors)
                 }
             }
 

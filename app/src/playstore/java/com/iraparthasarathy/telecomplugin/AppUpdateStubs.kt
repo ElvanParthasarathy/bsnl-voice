@@ -22,3 +22,6 @@ object AppUpdate {
 
 @Composable
 fun rememberAppUpdateBanner(): ShellBanner? = null
+
+@Composable
+fun PlatformUpdateSection(colors: com.elvan.navil.ShellColors) = Unit

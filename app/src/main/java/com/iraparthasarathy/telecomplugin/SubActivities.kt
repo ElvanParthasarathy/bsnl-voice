@@ -530,6 +530,7 @@ private fun LegalDocPage(
 ) {
     val scrollState = rememberLazyListState()
     val ff = LocalAppFontFamily.current
+    // Exact Udukkai LegalScreen.kt: clean boxless document typography directly on canvas
     ElvanShell(
         scrollState = scrollState,
         title = title,
@@ -544,19 +545,28 @@ private fun LegalDocPage(
                 end = Dimens.ContentPadding,
                 bottom = Dimens.SubpageContentPaddingBottom
             ),
-            verticalArrangement = Arrangement.spacedBy(Dimens.SectionSpacing)
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             item(key = "shell_top_spacer") {
                 Spacer(modifier = Modifier.height(LocalElvanTopSpacerHeight.current))
             }
             sections.forEachIndexed { idx, (heading, body) ->
                 item(key = "legal_$idx") {
-                    ElvanSettingsSection(title = heading, colors = colors) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = heading,
+                            style = TextStyle(fontFamily = ff, fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
+                            color = colors.textPrimary
+                        )
                         Text(
                             text = body,
                             style = TextStyle(fontFamily = ff, fontSize = 14.sp, lineHeight = 21.sp),
-                            color = colors.textPrimary.copy(alpha = 0.85f),
-                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp)
+                            color = colors.textPrimary.copy(alpha = 0.7f)
                         )
                     }
                 }
@@ -566,94 +576,31 @@ private fun LegalDocPage(
 }
 
 /**
- * Dedicated full-screen Call Recording page (Samsung One UI style) with the same hero top On/Off pill.
- */
-private data class ParsedRecordingMeta(
-    val title: String,
-    val dateLabel: String,
-    val sizeLabel: String,
-    val formatLabel: String
-)
-
-private fun parseRecordingMeta(info: IraRecordingInfo, fallbackFmt: SimpleDateFormat): ParsedRecordingMeta {
-    val raw = info.displayName
-    val format = when {
-        raw.endsWith(".m4a", ignoreCase = true) -> "M4A"
-        raw.endsWith(".wav", ignoreCase = true) -> "WAV"
-        else -> raw.substringAfterLast('.', "").uppercase(Locale.US)
-    }
-    val base = raw.substringBeforeLast('.').removePrefix("Call recording ").trim()
-    val stampRegex = Regex("""^(.*?)_(\d{6})_(\d{6})$""")
-    val match = stampRegex.matchEntire(base)
-    val cleanTitle = match?.groupValues?.get(1)?.trim()?.ifBlank { "Unknown" } ?: base.ifBlank { "Unknown" }
-    val dateLabel = if (match != null) {
-        try {
-            val parsed = SimpleDateFormat("yyMMdd_HHmmss", Locale.US)
-                .parse("${match.groupValues[2]}_${match.groupValues[3]}")
-            if (parsed != null) fallbackFmt.format(parsed) else ""
-        } catch (_: Exception) {
-            ""
-        }
-    } else if (info.addedEpochSec > 0L) {
-        fallbackFmt.format(Date(info.addedEpochSec * 1000L))
-    } else ""
-    val kb = (info.sizeBytes / 1024L).coerceAtLeast(1L)
-    val sizeLabel = if (kb >= 1024L) {
-        String.format(Locale.US, "%.1f MB", info.sizeBytes / (1024.0 * 1024.0))
-    } else {
-        "$kb KB"
-    }
-    return ParsedRecordingMeta(cleanTitle, dateLabel, sizeLabel, format)
-}
-
-private fun formatDurationMs(ms: Long): String {
-    val totalSec = (ms / 1000L).coerceAtLeast(0L)
-    return String.format(Locale.US, "%d:%02d", totalSec / 60L, totalSec % 60L)
-}
-
-/**
- * Redesigned Call Recordings page matching Udukkai:
- * - Slim single-line top On / Off pill (dims Recording settings, keeps Library playable).
- * - M4A / AAC default format with clean options card.
- * - Saved Recordings Library parsed cleanly with format badges, active playing highlight,
- *   and trailing More options action sheet (Play/Pause, Share, Delete).
- * - Reliable AndroidX Media3 ExoPlayer controller with floating frosted Now Playing mini-bar
- *   (play/pause, -10s/+10s, 1x/1.5x/2x speed, scrubber, close).
- * - Exact Udukkai frosted Floating Search pill + expanding overlay (separate recent history).
+ * Call Recording Settings (exact Udukkai Bank/Address Edit pattern):
+ * - Slim single-line top On / Off pill (dims Recording settings only).
+ * - Separate circular Edit buttons for Format and Auto-delete opening bottom-up selection sheets.
+ * - Dedicated Recorded calls card opening [RecordingsLibraryActivity] (top search, swipe-down player,
+ *   3-dot dropdown menu, long-press drag-to-select + Select All).
  */
 class CallRecordingActivity : BaseElvanSubActivity() {
     private var configState by mutableStateOf(IraSipConfig())
+    private var refreshTick by mutableStateOf(0)
 
     override fun onResume() {
         super.onResume()
         configState = IraPluginHost.store.load()
+        refreshTick++
     }
 
     @Composable
     override fun PageContent(colors: ShellColors, onBack: () -> Unit) {
         val ctx = LocalContext.current
         val scrollState = rememberLazyListState()
-        val ff = LocalAppFontFamily.current
         val cfg = configState
 
-        val player = rememberRecordingPlayerController(ctx)
         var recordings by remember { mutableStateOf(emptyList<IraRecordingInfo>()) }
         var showWipeSheet by remember { mutableStateOf(false) }
         var showFormatSheet by remember { mutableStateOf(false) }
-        var actionSheetItem by remember { mutableStateOf<IraRecordingInfo?>(null) }
-        var confirmDeleteOne by remember { mutableStateOf<IraRecordingInfo?>(null) }
-        var confirmDeleteAll by remember { mutableStateOf(false) }
-
-        var searchOpen by remember { mutableStateOf(false) }
-        var searchActive by remember { mutableStateOf(false) }
-        var voiceQuery by remember { mutableStateOf("") }
-        BackHandler(enabled = searchOpen) { searchOpen = false }
-
-        val fmt = remember { SimpleDateFormat("dd MMM, HH:mm", Locale.getDefault()) }
-
-        fun refreshRecordings() {
-            recordings = IraCallRecorder.listRecordings(ctx)
-        }
 
         fun updateConfig(updated: IraSipConfig) {
             val withHost = IraPluginHost.applyLockedDefaults(updated)
@@ -662,24 +609,8 @@ class CallRecordingActivity : BaseElvanSubActivity() {
             configState = withHost
         }
 
-        fun shareRecording(item: IraRecordingInfo) {
-            try {
-                val share = Intent(Intent.ACTION_SEND).apply {
-                    type = item.mimeType
-                    putExtra(Intent.EXTRA_STREAM, item.uri)
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                }
-                ctx.startActivity(Intent.createChooser(share, K.share.trStatic()))
-            } catch (_: Exception) {
-                ElvanSnackbar.show(K.noAudioPlayer.trStatic())
-            }
-        }
-
-        LaunchedEffect(Unit) { refreshRecordings() }
-
-        LaunchedEffect(player.errorMessage) {
-            val err = player.errorMessage ?: return@LaunchedEffect
-            ElvanSnackbar.show(K.playbackError.trStatic(err))
+        LaunchedEffect(refreshTick) {
+            recordings = IraCallRecorder.listRecordings(ctx)
         }
 
         val wipeLabel = when (cfg.recordingAutoDeleteDays) {
@@ -688,208 +619,103 @@ class CallRecordingActivity : BaseElvanSubActivity() {
             else -> K.keepForever.tr()
         }
         val formatLabel = if (cfg.recordFormat == IraRecordFormat.WAV) K.recFormatWav.tr() else K.recFormatM4a.tr()
-        val parsedList = remember(recordings) {
-            recordings.map { it to parseRecordingMeta(it, fmt) }
-        }
         val totalMb = remember(recordings) {
             String.format(Locale.US, "%.1f MB", recordings.sumOf { it.sizeBytes } / (1024.0 * 1024.0))
         }
-        val summaryTitle = if (recordings.isEmpty()) {
-            K.recordingsCount.tr(0)
-        } else {
-            K.recordingsSizeSummary.tr(recordings.size, totalMb)
-        }
+        val libraryDesc = if (recordings.isEmpty()) K.recordingsCount.tr(0) else K.openRecordingsDesc.tr(recordings.size, totalMb)
 
-        val searchEntries = remember(parsedList) {
-            parsedList.map { (info, meta) ->
-                val sub = listOf(meta.dateLabel, meta.sizeLabel, meta.formatLabel).filter { it.isNotBlank() }.joinToString(" • ")
-                FloatingSearchEntry(
-                    titleTa = meta.title,
-                    titleEn = meta.title,
-                    groupTa = sub,
-                    groupEn = sub,
-                    icon = MaterialSymbols.Rounded.Mic,
-                    keywords = listOf(info.displayName.lowercase(Locale.US), meta.formatLabel.lowercase(Locale.US), meta.dateLabel.lowercase(Locale.US))
-                ) {
-                    player.playOrToggle(info)
-                }
-            }
-        }
-
-        val hasMiniPlayer = player.currentItem != null
-        val listBottomExtra = if (hasMiniPlayer) 196.dp else 88.dp
-
-        Box(Modifier.fillMaxSize()) {
-            ElvanShell(
-                scrollState = scrollState,
-                title = K.callRecording.tr(),
-                showNavbar = false,
-                onBack = onBack,
-                hasFloatingBar = true,
-                floatingBar = {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        val activeItem = player.currentItem
-                        if (activeItem != null && !searchOpen && !searchActive) {
-                            val activeMeta = remember(activeItem) { parseRecordingMeta(activeItem, fmt) }
-                            NowPlayingMiniBar(
-                                title = activeMeta.title,
-                                controller = player,
-                                colors = colors,
-                                modifier = Modifier.padding(horizontal = Dimens.ContentPadding)
-                            )
-                        }
-                        if (recordings.isNotEmpty()) {
-                            FloatingSearchPill(
-                                colors = colors,
-                                placeholder = K.searchRecordings.tr(),
-                                onVoice = { q ->
-                                    voiceQuery = q
-                                    searchOpen = true
-                                },
-                                hidden = searchOpen || searchActive,
-                                onClick = {
-                                    voiceQuery = ""
-                                    searchOpen = true
-                                }
-                            )
-                        }
-                    }
-                }
+        ElvanShell(
+            scrollState = scrollState,
+            title = K.callRecording.tr(),
+            showNavbar = false,
+            onBack = onBack
+        ) {
+            ElvanLazyColumn(
+                state = scrollState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = Dimens.ContentPadding,
+                    end = Dimens.ContentPadding,
+                    bottom = Dimens.SubpageContentPaddingBottom
+                ),
+                verticalArrangement = Arrangement.spacedBy(Dimens.SectionSpacing)
             ) {
-                ElvanLazyColumn(
-                    state = scrollState,
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(
-                        start = Dimens.ContentPadding,
-                        end = Dimens.ContentPadding,
-                        bottom = Dimens.SubpageContentPaddingBottom + listBottomExtra
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(Dimens.SectionSpacing)
-                ) {
-                    item(key = "shell_top_spacer") {
-                        Spacer(modifier = Modifier.height(LocalElvanTopSpacerHeight.current))
-                    }
+                item(key = "shell_top_spacer") {
+                    Spacer(modifier = Modifier.height(LocalElvanTopSpacerHeight.current))
+                }
 
-                    // Slim single-line top On / Off switch pill matching Home
-                    item(key = "rec_master_pill") {
-                        ElvanTogglePillCard(
-                            title = if (cfg.autoRecordCalls) K.on.tr() else K.off.tr(),
-                            trailing = {
-                                ElvanSettingsSwitch(
-                                    checked = cfg.autoRecordCalls,
-                                    onCheckedChange = { updateConfig(cfg.copy(autoRecordCalls = it)) },
-                                    colors = colors
-                                )
-                            },
-                            onClick = { updateConfig(cfg.copy(autoRecordCalls = !cfg.autoRecordCalls)) },
+                // Slim single-line top On / Off switch pill matching Home
+                item(key = "rec_master_pill") {
+                    ElvanTogglePillCard(
+                        title = if (cfg.autoRecordCalls) K.on.tr() else K.off.tr(),
+                        trailing = {
+                            ElvanSettingsSwitch(
+                                checked = cfg.autoRecordCalls,
+                                onCheckedChange = { updateConfig(cfg.copy(autoRecordCalls = it)) },
+                                colors = colors
+                            )
+                        },
+                        onClick = { updateConfig(cfg.copy(autoRecordCalls = !cfg.autoRecordCalls)) },
+                        colors = colors
+                    )
+                }
+
+                // Card 1: Recording settings with Udukkai Bank/Address circular Edit buttons
+                item(key = "rec_options") {
+                    DisabledSectionBox(enabled = cfg.autoRecordCalls) {
+                        ElvanSettingsSection(title = K.secRecordingSettings.tr(), colors = colors) {
+                            ElvanSettingsRow(
+                                icon = MaterialSymbols.Rounded.Tune,
+                                title = K.channelsLabel.tr(),
+                                description = if (cfg.recordStereo) K.stereoRec.tr() else K.monoRec.tr(),
+                                onClick = { updateConfig(cfg.copy(recordStereo = !cfg.recordStereo)) },
+                                customTrailing = {
+                                    ElvanSettingsSwitch(
+                                        checked = cfg.recordStereo,
+                                        onCheckedChange = { updateConfig(cfg.copy(recordStereo = it)) },
+                                        colors = colors
+                                    )
+                                },
+                                colors = colors
+                            )
+                            ElvanSettingsDivider(colors = colors)
+                            com.elvan.navil.ElvanSettingsDisplayRow(
+                                title = K.recFormat.tr(),
+                                primaryValue = formatLabel,
+                                onEdit = { showFormatSheet = true },
+                                colors = colors
+                            )
+                            ElvanSettingsDivider(colors = colors)
+                            com.elvan.navil.ElvanSettingsDisplayRow(
+                                title = K.autoDelete.tr(),
+                                primaryValue = wipeLabel,
+                                onEdit = { showWipeSheet = true },
+                                colors = colors
+                            )
+                            ElvanSettingsDivider(colors = colors)
+                            StaticInfoRow(
+                                icon = MaterialSymbols.Rounded.Folder,
+                                title = K.saveLocation.tr(),
+                                description = "Internal storage/${IraCallRecorder.SAVE_LOCATION_LABEL}",
+                                colors = colors
+                            )
+                        }
+                    }
+                }
+
+                // Card 2: Open dedicated Recorded Calls Library page (always enabled)
+                item(key = "rec_library_link") {
+                    ElvanSettingsSection(colors = colors) {
+                        ElvanSettingsRow(
+                            icon = MaterialSymbols.Rounded.Mic,
+                            title = K.recordedCallsTitle.tr(),
+                            description = libraryDesc,
+                            onClick = { ctx.startActivity(Intent(ctx, RecordingsLibraryActivity::class.java)) },
                             colors = colors
                         )
                     }
-
-                    // Card 1: Recording settings (dimmed when Off)
-                    item(key = "rec_options") {
-                        DisabledSectionBox(enabled = cfg.autoRecordCalls) {
-                            ElvanSettingsSection(title = K.secRecordingSettings.tr(), colors = colors) {
-                                ElvanSettingsRow(
-                                    icon = MaterialSymbols.Rounded.Tune,
-                                    title = K.channelsLabel.tr(),
-                                    description = if (cfg.recordStereo) K.stereoRec.tr() else K.monoRec.tr(),
-                                    onClick = { updateConfig(cfg.copy(recordStereo = !cfg.recordStereo)) },
-                                    customTrailing = {
-                                        ElvanSettingsSwitch(
-                                            checked = cfg.recordStereo,
-                                            onCheckedChange = { updateConfig(cfg.copy(recordStereo = it)) },
-                                            colors = colors
-                                        )
-                                    },
-                                    colors = colors
-                                )
-                                ElvanSettingsDivider(colors = colors)
-                                ElvanSettingsRow(
-                                    icon = MaterialSymbols.Rounded.Description,
-                                    title = K.recFormat.tr(),
-                                    description = formatLabel,
-                                    onClick = { showFormatSheet = true },
-                                    colors = colors
-                                )
-                                ElvanSettingsDivider(colors = colors)
-                                ElvanSettingsRow(
-                                    icon = MaterialSymbols.Rounded.Delete,
-                                    title = K.autoDelete.tr(),
-                                    description = wipeLabel,
-                                    onClick = { showWipeSheet = true },
-                                    colors = colors
-                                )
-                                ElvanSettingsDivider(colors = colors)
-                                StaticInfoRow(
-                                    icon = MaterialSymbols.Rounded.Folder,
-                                    title = K.saveLocation.tr(),
-                                    description = "Internal storage/${IraCallRecorder.SAVE_LOCATION_LABEL}",
-                                    colors = colors
-                                )
-                            }
-                        }
-                    }
-
-                    // Card 2: Saved Recordings Library (always enabled — playable even when recording is Off)
-                    item(key = "rec_list") {
-                        ElvanSettingsSection(title = summaryTitle, colors = colors) {
-                            if (parsedList.isEmpty()) {
-                                Text(
-                                    text = K.noRecordings.tr(),
-                                    style = TextStyle(fontFamily = ff, fontSize = 13.sp, lineHeight = 18.sp),
-                                    color = colors.textSecondary,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 20.dp, vertical = 24.dp)
-                                )
-                            } else {
-                                parsedList.forEachIndexed { idx, (info, meta) ->
-                                    val isCurrent = player.currentItem?.id == info.id
-                                    val isItemPlaying = isCurrent && player.isPlaying
-                                    RecordingLibraryRow(
-                                        meta = meta,
-                                        isCurrent = isCurrent,
-                                        isPlaying = isItemPlaying,
-                                        colors = colors,
-                                        onPlayToggle = { player.playOrToggle(info) },
-                                        onMore = { actionSheetItem = info }
-                                    )
-                                    if (idx < parsedList.lastIndex) ElvanSettingsDivider(colors = colors)
-                                }
-                                ElvanSettingsDivider(colors = colors)
-                                ElvanSettingsRow(
-                                    icon = MaterialSymbols.Rounded.DeleteForever,
-                                    iconTint = colors.danger,
-                                    title = K.deleteAll.tr(),
-                                    titleColor = colors.danger,
-                                    onClick = { confirmDeleteAll = true },
-                                    colors = colors
-                                )
-                            }
-                        }
-                    }
                 }
             }
-
-            // Exact Udukkai frosted expanding floating search overlay for Recordings
-            FloatingSearchOverlay(
-                open = searchOpen,
-                entries = searchEntries,
-                colors = colors,
-                recentScope = "recordings",
-                placeholder = K.searchRecordings.tr(),
-                emptyHint = K.searchRecordingsHint.tr(),
-                noResultsText = K.noMatchingRecordings.tr(),
-                onClose = { searchOpen = false },
-                initialQuery = voiceQuery,
-                onActive = { searchActive = it }
-            )
         }
 
         ElvanSelectionSheet(
@@ -907,7 +733,7 @@ class CallRecordingActivity : BaseElvanSubActivity() {
                     Thread {
                         val removed = IraCallRecorder.purgeOlderThan(ctx.applicationContext, days)
                         if (removed > 0) {
-                            runOnUiThread { refreshRecordings() }
+                            runOnUiThread { refreshTick++ }
                             ElvanSnackbar.show(K.removedOld.trStatic(removed))
                         }
                     }.start()
@@ -928,286 +754,6 @@ class CallRecordingActivity : BaseElvanSubActivity() {
             onSelected = { updateConfig(cfg.copy(recordFormat = it)) },
             onDismissRequest = { showFormatSheet = false },
             colors = colors
-        )
-
-        actionSheetItem?.let { item ->
-            val meta = parseRecordingMeta(item, fmt)
-            val isItemPlaying = player.currentItem?.id == item.id && player.isPlaying
-            ElvanActionSheet(
-                visible = true,
-                title = meta.title,
-                items = listOf(
-                    ElvanActionSheetItem(
-                        title = if (isItemPlaying) K.pause.tr() else K.play.tr(),
-                        icon = if (isItemPlaying) MaterialSymbols.Rounded.Close else MaterialSymbols.Rounded.Call,
-                        onClick = { player.playOrToggle(item) }
-                    ),
-                    ElvanActionSheetItem(
-                        title = K.share.tr(),
-                        icon = MaterialSymbols.Rounded.Sync,
-                        onClick = { shareRecording(item) }
-                    ),
-                    ElvanActionSheetItem(
-                        title = K.delete.tr(),
-                        icon = MaterialSymbols.Rounded.Delete,
-                        destructive = true,
-                        onClick = { confirmDeleteOne = item }
-                    )
-                ),
-                onDismissRequest = { actionSheetItem = null },
-                colors = colors
-            )
-        }
-
-        confirmDeleteOne?.let { item ->
-            val meta = parseRecordingMeta(item, fmt)
-            ElvanConfirmSheet(
-                visible = true,
-                title = K.confirmDeleteOne.tr(),
-                message = meta.title,
-                confirmLabel = K.yes.tr(),
-                cancelLabel = K.cancel.tr(),
-                destructive = true,
-                onConfirm = {
-                    if (player.currentItem?.id == item.id) player.stopAndClear()
-                    val ok = IraCallRecorder.deleteRecording(ctx, item)
-                    ElvanSnackbar.show(if (ok) K.deleted.trStatic() else K.deleteFailed.trStatic())
-                    refreshRecordings()
-                    confirmDeleteOne = null
-                },
-                onDismissRequest = { confirmDeleteOne = null },
-                colors = colors
-            )
-        }
-
-        ElvanConfirmSheet(
-            visible = confirmDeleteAll,
-            title = K.confirmDeleteAll.tr(recordings.size),
-            message = K.confirmDeleteAllMsg.tr(),
-            confirmLabel = K.yes.tr(),
-            cancelLabel = K.cancel.tr(),
-            destructive = true,
-            onConfirm = {
-                player.stopAndClear()
-                val n = IraCallRecorder.deleteAllRecordings(ctx)
-                ElvanSnackbar.show(K.deletedCountToast.trStatic(n))
-                refreshRecordings()
-                confirmDeleteAll = false
-            },
-            onDismissRequest = { confirmDeleteAll = false },
-            colors = colors
-        )
-    }
-}
-
-@Composable
-private fun RecordingLibraryRow(
-    meta: ParsedRecordingMeta,
-    isCurrent: Boolean,
-    isPlaying: Boolean,
-    colors: ShellColors,
-    onPlayToggle: () -> Unit,
-    onMore: () -> Unit
-) {
-    val ff = LocalAppFontFamily.current
-    val rippleColor = if (colors.isDark) Color.White.copy(alpha = 0.14f) else Color.Black.copy(alpha = 0.08f)
-    val sub = listOf(meta.dateLabel, meta.sizeLabel).filter { it.isNotBlank() }.joinToString(" • ")
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = ripple(color = rippleColor, bounded = true),
-                onClick = onPlayToggle
-            )
-            .padding(start = 18.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(if (isCurrent) colors.accent else colors.iconBg),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = if (isPlaying) "❚❚" else "▶",
-                style = TextStyle(fontSize = if (isPlaying) 12.sp else 13.sp, fontWeight = FontWeight.Bold),
-                color = if (isCurrent) (if (colors.isDark) Color.Black else Color.White) else colors.textPrimary
-            )
-        }
-        Spacer(Modifier.width(14.dp))
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = meta.title,
-                    style = TextStyle(fontFamily = ff, fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
-                    color = if (isCurrent) colors.link else colors.textPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                if (meta.formatLabel.isNotBlank()) {
-                    Text(
-                        text = meta.formatLabel,
-                        style = TextStyle(fontFamily = ff, fontSize = 10.sp, fontWeight = FontWeight.Bold),
-                        color = colors.textSecondary,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(colors.iconBg)
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
-                    )
-                }
-            }
-            if (sub.isNotBlank()) {
-                Text(
-                    text = sub,
-                    style = TextStyle(fontFamily = ff, fontSize = 12.5.sp),
-                    color = colors.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .clip(CircleShape)
-                .clickable(onClick = onMore),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "⋮",
-                style = TextStyle(fontSize = 19.sp, fontWeight = FontWeight.Bold),
-                color = colors.textSecondary
-            )
-        }
-    }
-}
-
-@Composable
-private fun NowPlayingMiniBar(
-    title: String,
-    controller: RecordingPlayerController,
-    colors: ShellColors,
-    modifier: Modifier = Modifier
-) {
-    val ff = LocalAppFontFamily.current
-    val dur = controller.durationMs.coerceAtLeast(1L)
-    val pos = controller.positionMs.coerceIn(0L, dur)
-    val speedLabel = when (controller.playbackSpeed) {
-        1.5f -> "1.5x"
-        2f -> "2x"
-        else -> "1x"
-    }
-
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .cssShadow(color = Color.Black, alpha = 0.08f, blurRadius = 18.dp, offsetY = 4.dp)
-            .frostedGlass(RoundedCornerShape(24.dp), colors, fallbackAlpha = 0.94f)
-            .border(
-                width = 0.5.dp,
-                color = colors.floatingBorder.copy(alpha = if (colors.isDark) 0.16f else 0.6f),
-                shape = RoundedCornerShape(24.dp)
-            )
-            .padding(horizontal = 16.dp, vertical = 10.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = TextStyle(fontFamily = ff, fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
-                    color = colors.textPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = if (controller.isBuffering) K.playbackLoading.tr() else "${formatDurationMs(pos)} / ${formatDurationMs(dur)}",
-                    style = TextStyle(fontFamily = ff, fontSize = 11.5.sp),
-                    color = colors.textSecondary
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .background(colors.iconBg)
-                    .clickable { controller.cycleSpeed() }
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = speedLabel,
-                    style = TextStyle(fontFamily = ff, fontSize = 12.sp, fontWeight = FontWeight.Bold),
-                    color = colors.textPrimary
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(colors.iconBg)
-                    .clickable { controller.skipBy(-10_000L) },
-                contentAlignment = Alignment.Center
-            ) {
-                Text("-10", style = TextStyle(fontFamily = ff, fontSize = 10.5.sp, fontWeight = FontWeight.Bold), color = colors.textPrimary)
-            }
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(colors.accent)
-                    .clickable { controller.toggleCurrent() },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = if (controller.isPlaying) "❚❚" else "▶",
-                    style = TextStyle(fontSize = if (controller.isPlaying) 11.sp else 12.sp, fontWeight = FontWeight.Bold),
-                    color = if (colors.isDark) Color.Black else Color.White
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(colors.iconBg)
-                    .clickable { controller.skipBy(10_000L) },
-                contentAlignment = Alignment.Center
-            ) {
-                Text("+10", style = TextStyle(fontFamily = ff, fontSize = 10.5.sp, fontWeight = FontWeight.Bold), color = colors.textPrimary)
-            }
-            Box(
-                modifier = Modifier
-                    .size(30.dp)
-                    .clip(CircleShape)
-                    .clickable { controller.stopAndClear() },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = MaterialSymbols.Rounded.Close,
-                    contentDescription = K.close.tr(),
-                    tint = colors.textSecondary,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-        }
-        Slider(
-            value = pos.toFloat(),
-            onValueChange = { controller.seekTo(it.toLong()) },
-            valueRange = 0f..dur.toFloat(),
-            colors = SliderDefaults.colors(
-                thumbColor = colors.link,
-                activeTrackColor = colors.link,
-                inactiveTrackColor = colors.iconBg
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(26.dp)
         )
     }
 }

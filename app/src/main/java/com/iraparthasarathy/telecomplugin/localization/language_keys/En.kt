@@ -414,5 +414,19 @@ val en: Map<String, String> = mapOf(
     K.activeOnOtherPhone to "Active on {0} • turned Off here",
     K.handoffNotificationText to "Moved to {0} — turned Off here automatically.",
     K.remoteEnabledNotificationText to "Turned On remotely by {0}.",
-    K.remoteTurnedOffNotificationText to "Turned Off remotely by {0}."
+    K.remoteTurnedOffNotificationText to "Turned Off remotely by {0}.",
+    K.recordedCallsTitle to "Recorded calls",
+    K.openRecordingsDesc to "{0} recordings • {1}",
+    K.selectedCount to "{0} selected",
+    K.selectAll to "Select all",
+    K.deselectAll to "Deselect all",
+    K.swipeDownToClose to "Swipe down to close",
+    K.exportBackupTitle to "Export backup",
+    K.exportBackupDesc to "Copy an encrypted backup code",
+    K.importBackupTitle to "Restore from backup",
+    K.importBackupDesc to "Paste a backup code from another phone",
+    K.turnOffLineConfirmTitle to "Turn off active line?",
+    K.turnOffLineConfirmMsg to "This turns Off BSNL Voice on every family device.",
+    K.updateUpToDateInline to "App is up to date · v{0}",
+    K.updateAvailableInline to "New update v{0} available (Tap)"
 )

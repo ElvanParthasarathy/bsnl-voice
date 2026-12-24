@@ -147,7 +147,7 @@ object AppUpdate {
     }
 
     fun openUpdateScreen(context: Context) {
-        context.startActivity(Intent(context, SoftwareUpdateActivity::class.java))
+        context.startActivity(Intent(context, AboutAppActivity::class.java))
     }
 
     fun checkIfDue() = check(force = false)

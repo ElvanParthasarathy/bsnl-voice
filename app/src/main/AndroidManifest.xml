@@ -43,6 +43,12 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".RecordingsLibraryActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".TestLineActivity"
             android:exported="false"
             android:screenOrientation="portrait"
