@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Adaptive icon safe-zone scaling for 960x960 Material Symbols Rounded Filled dialer_sip -->
+    <group
+        android:scaleX="0.056"
+        android:scaleY="0.056"
+        android:translateX="27.1"
+        android:translateY="27.1">
+        <path
+            android:pathData="M798,840 q-125,0 -247,-54.5 T329,631 Q229,531 174.5,409 T120,162 q0,-18 12,-30 t30,-12 h162 q14,0 25,9.5 t13,22.5 l26,140 q2,16 -1,27 t-11,19 l-97,98 q20,37 47.5,71.5 T387,574 q31,31 65,57.5 t72,48.5 l94,-94 q9,-9 23.5,-13.5 T670,570 l138,28 q14,4 23,14.5 t9,23.5 v162 q0,18 -12,30 t-30,12 Z M500,320 q-8,0 -14,-6 t-6,-14 q0,-8 6,-14 t14,-6 h60 v-40 h-60 q-8,0 -14,-6 t-6,-14 v-80 q0,-8 6,-14 t14,-6 h80 q8,0 14,6 t6,14 q0,8 -6,14 t-14,6 h-60 v40 h60 q8,0 14,6 t6,14 v80 q0,8 -6,14 t-14,6 h-80 Z m160,0 q-8,0 -14,-6 t-6,-14 v-160 q0,-8 6,-14 t14,-6 q8,0 14,6 t6,14 v160 q0,8 -6,14 t-14,6 Z m80,0 q-8,0 -14,-6 t-6,-14 v-160 q0,-8 6,-14 t14,-6 h80 q8,0 14,6 t6,14 v80 q0,8 -6,14 t-14,6 h-60 v60 q0,8 -6,14 t-14,6 Z m20,-120 h40 v-40 h-40 v40 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:startX="160"
+                    android:startY="180"
+                    android:endX="820"
+                    android:endY="780"
+                    android:type="linear">
+                    <item android:color="#FFFFFFFF" android:offset="0.0" />
+                    <item android:color="#FFE9F9EE" android:offset="0.55" />
+                    <item android:color="#FFC2EDD0" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+</vector>

@@ -22,6 +22,9 @@
   <a href="https://github.com/ElvanParthasarathy/iraps-sip">
     <img src="https://img.shields.io/badge/Engine-iraps--sip%20v1.0.0-222222?style=for-the-badge" alt="iraps-sip Engine" />
   </a>
+  <a href="./LICENSE">
+    <img src="https://img.shields.io/badge/License-Apache--2.0-orange?style=for-the-badge" alt="Apache 2.0 License" />
+  </a>
 </p>
 
 ---
@@ -170,6 +173,30 @@ Fiber Line
 - **Works on Wi-Fi only:** BSNL's Voice VLAN is private (`10.x.x.x`), so calls work when connected to your home FTTH Wi-Fi (not cellular data).
 - **Compatibility:** Tested on BSNL FTTH SIP lines. Works across BSNL circles whenever your phone can reach your circle's SIP server IP over your home LAN/Wi-Fi.
 - **No Warranty:** Independent open utility by **IraPs**, not officially affiliated with or endorsed by BSNL.
+
+---
+
+## Building from Source
+
+```bash
+# Public GitHub Releases APK (with Stable update checker)
+./gradlew.bat :app:assemblePublicRelease
+
+# Google Play APK (uses Play In-App Updates, no sideload updater)
+./gradlew.bat :app:assemblePublicPlayRelease
+```
+
+### Dependencies
+- **[iraps-sip](https://github.com/ElvanParthasarathy/iraps-sip)** — bundled as `app/libs/iraparthasarathy-sip-1.0.0.aar`
+- **ElvanNavilUI (Ondru UI)** — resolved from `mavenLocal()` (`com.elvan:elvanNavil:0.2.0`)
+
+---
+
+## License
+
+Copyright 2026 Elvan Parthasarathy (IraPs).
+
+Licensed under the **[Apache License, Version 2.0](./LICENSE)**.
 
 ---
 

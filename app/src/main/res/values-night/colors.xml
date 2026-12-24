@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ira_bg">#000000</color>
+    <color name="ira_card">#17171A</color>
+    <color name="ira_pill">#1D1E22</color>
+    <color name="ira_pill_on">#1C2433</color>
+    <color name="ira_divider">#1FFFFFFF</color>
+    <color name="ira_text_primary">#F5F7FA</color>
+    <color name="ira_text_secondary">#9AA3B2</color>
+    <color name="ira_accent">#5B9BFF</color>
+    <color name="ira_on_text">#5B9BFF</color>
+    <color name="ira_off_text">#9AA3B2</color>
+    <color name="ira_ok">#4ADE80</color>
+    <color name="ira_warn">#FBBF24</color>
+    <color name="ira_err">#F87171</color>
+</resources>
