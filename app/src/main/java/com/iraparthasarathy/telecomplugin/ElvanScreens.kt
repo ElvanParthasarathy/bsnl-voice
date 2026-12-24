@@ -1133,6 +1133,15 @@ internal fun LanguageSettingsPage(
                     )
                     ElvanSettingsDivider(colors = colors)
                     ElvanRadioSettingsRow(
+                        title = "Thamizh",
+                        description = K.langTamilLatinDesc.trWithLang(current),
+                        value = AppLang.TAMIL_LATIN,
+                        groupValue = current,
+                        onSelected = { AppLangStore.setLanguage(ctx, it) },
+                        colors = colors
+                    )
+                    ElvanSettingsDivider(colors = colors)
+                    ElvanRadioSettingsRow(
                         title = "English",
                         description = K.langEnglishDesc.trWithLang(current),
                         value = AppLang.ENGLISH,

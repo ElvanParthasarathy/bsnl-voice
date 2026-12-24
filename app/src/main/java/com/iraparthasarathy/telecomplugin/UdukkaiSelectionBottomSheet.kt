@@ -10,14 +10,13 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -38,7 +37,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,6 +47,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -61,31 +60,29 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.elvan.navil.ElvanCheckMark
 import com.elvan.navil.ElvanSelectionItem
 import com.elvan.navil.LocalAppFontFamily
 import com.elvan.navil.MaterialSymbols
 import com.elvan.navil.ShellColors
+import com.elvan.navil.ShellDefaults
 import com.iraparthasarathy.telecomplugin.localization.K
 import com.iraparthasarathy.telecomplugin.localization.tr
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
- * Exact 1:1 port of Udukkai's `ElvanSelectionBottomSheet.kt` (used for selecting products,
- * invoices, customers, and address dropdowns):
- * - Rock-solid bottom-anchored sheet with zero upward bounce / zero detach.
- * - Full-screen scrim fade + smooth slide-up entrance.
- * - Downward-only drag handle (plus nested-scroll pull-down when list is at top).
- * - Optional search bar for long lists (e.g., 21 family relationship categories).
- * - Clean circular animated `ElvanCheckMark` selection indicator.
+ * Exact 1:1 port of Udukkai's `ElvanSelectionBottomSheet.kt` + `ElvanSheetItem.kt`:
+ * - NO title header on mobile: just the `36.dp × 4.dp` drag handle → optional search pill → plain rows.
+ * - NO pill background highlight around the selected item.
+ * - NO idle circle / badge — only a plain monochrome `Check` icon (`20.dp`) fading in on the selected row.
+ * - Plain typography: `16.sp`, `FontWeight.Normal`, `colors.textPrimary.copy(alpha = 0.8f)`.
+ * - Rock-solid downward-only drag-to-dismiss with zero upward bounce / zero detach.
  */
 @Composable
 fun <T> UdukkaiSelectionBottomSheet(
@@ -104,7 +101,6 @@ fun <T> UdukkaiSelectionBottomSheet(
     val isDark = colors.isDark
     val sheetBg = if (isDark) Color(0xFF1A1A1A) else Color(0xFFFFFFFF)
     val ff = LocalAppFontFamily.current
-    val rippleColor = if (isDark) Color.White.copy(alpha = 0.14f) else Color.Black.copy(alpha = 0.07f)
 
     var searchQuery by remember { mutableStateOf("") }
     val filteredItems = remember(items, searchQuery) {
@@ -146,7 +142,7 @@ fun <T> UdukkaiSelectionBottomSheet(
             sheetOffsetY.animateTo(
                 targetValue = initialSheetOffsetPx,
                 animationSpec = tween(
-                    durationMillis = 220,
+                    durationMillis = 240,
                     easing = CubicBezierEasing(0.3f, 0.0f, 0.8f, 0.15f)
                 )
             )
@@ -222,7 +218,7 @@ fun <T> UdukkaiSelectionBottomSheet(
     ) {
         val scrimAlpha by animateFloatAsState(
             targetValue = if (!isClosing) 0.5f else 0f,
-            animationSpec = tween(durationMillis = if (!isClosing) 280 else 220),
+            animationSpec = tween(durationMillis = if (!isClosing) 300 else 240),
             label = "sheetScrimAlpha"
         )
 
@@ -236,9 +232,9 @@ fun <T> UdukkaiSelectionBottomSheet(
                     indication = null
                 ) { dismissSheet() }
         ) {
-            val topDragReserved = 64.dp
-            val searchReserved = if (showSearch) 68.dp else 0.dp
-            val maxListHeight = (maxHeight - topDragReserved - searchReserved - 96.dp).coerceIn(140.dp, 460.dp)
+            val topDragReserved = 48.dp
+            val searchReserved = if (showSearch) 64.dp else 0.dp
+            val maxListHeight = (maxHeight - topDragReserved - searchReserved - 48.dp).coerceIn(120.dp, 460.dp)
 
             Box(
                 modifier = Modifier.fillMaxSize(),
@@ -264,7 +260,7 @@ fun <T> UdukkaiSelectionBottomSheet(
                             .navigationBarsPadding()
                             .padding(bottom = 16.dp)
                     ) {
-                        // Downward-only drag handle (zero detach, zero upward bounce)
+                        // Exact Udukkai drag handle (NO title header on mobile)
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -279,7 +275,7 @@ fun <T> UdukkaiSelectionBottomSheet(
                                         }
                                     }
                                 )
-                                .padding(top = 16.dp, bottom = 10.dp),
+                                .padding(top = 16.dp, bottom = if (showSearch) 18.dp else 12.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Box(
@@ -294,21 +290,12 @@ fun <T> UdukkaiSelectionBottomSheet(
                             )
                         }
 
-                        // Sheet title header
-                        Text(
-                            text = title,
-                            style = TextStyle(fontFamily = ff, fontSize = 18.sp, fontWeight = FontWeight.Bold),
-                            color = colors.textPrimary,
-                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 6.dp)
-                        )
-
                         // Optional search pill (matches Udukkai ElvanSheetSearch)
                         if (showSearch) {
-                            Spacer(Modifier.height(6.dp))
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 20.dp)
+                                    .padding(horizontal = 24.dp)
                                     .height(44.dp)
                                     .clip(CircleShape)
                                     .background(colors.iconBg)
@@ -356,75 +343,129 @@ fun <T> UdukkaiSelectionBottomSheet(
                                     }
                                 }
                             }
+                            Spacer(Modifier.height(10.dp))
+                        } else {
                             Spacer(Modifier.height(6.dp))
                         }
 
-                        // Scrollable options list
-                        LazyColumn(
-                            state = listState,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(max = maxListHeight),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
-                        ) {
-                            if (filteredItems.isEmpty()) {
-                                item {
+                        // Exact Udukkai ElvanSheetItem rows (plain row + monochrome Check only)
+                        if (filteredItems.size <= 7 && !showSearch) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .draggable(
+                                        state = draggableState,
+                                        orientation = Orientation.Vertical,
+                                        onDragStopped = { velocity ->
+                                            if (dragOffsetY > 100f || velocity > 800f) {
+                                                dismissSheet()
+                                            } else {
+                                                snapBackDrag()
+                                            }
+                                        }
+                                    )
+                            ) {
+                                filteredItems.forEach { item ->
+                                    ElvanPlainSheetItem(
+                                        title = item.label,
+                                        isSelected = item.value == selected,
+                                        colors = colors,
+                                        onTap = { dismissSheet(afterDismiss = { onSelected(item.value) }) }
+                                    )
+                                }
+                            }
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(max = maxListHeight)
+                            ) {
+                                if (filteredItems.isEmpty()) {
                                     Box(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(vertical = 32.dp),
+                                            .padding(vertical = 36.dp),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
                                             text = emptyMessage ?: K.noSearchResults.tr(),
                                             style = TextStyle(fontFamily = ff, fontSize = 14.sp),
-                                            color = colors.textSecondary
+                                            color = colors.textSecondary.copy(alpha = 0.6f)
                                         )
                                     }
-                                }
-                            } else {
-                                items(filteredItems) { item ->
-                                    val active = item.value == selected
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clip(RoundedCornerShape(18.dp))
-                                            .background(if (active) colors.accentContainer else Color.Transparent)
-                                            .clickable(
-                                                interactionSource = remember { MutableInteractionSource() },
-                                                indication = ripple(color = rippleColor, bounded = true)
-                                            ) {
-                                                dismissSheet(afterDismiss = { onSelected(item.value) })
-                                            }
-                                            .padding(horizontal = 16.dp, vertical = 14.dp),
-                                        verticalAlignment = Alignment.CenterVertically
+                                } else {
+                                    LazyColumn(
+                                        state = listState,
+                                        modifier = Modifier.fillMaxWidth()
                                     ) {
-                                        Text(
-                                            text = item.label,
-                                            style = TextStyle(
-                                                fontFamily = ff,
-                                                fontSize = 15.sp,
-                                                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium
-                                            ),
-                                            color = colors.textPrimary,
-                                            maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                        Spacer(Modifier.width(12.dp))
-                                        ElvanCheckMark(
-                                            selected = active,
-                                            selectedTint = colors.accent,
-                                            idleTint = colors.textTertiary,
-                                            size = 22.dp
-                                        )
+                                        items(filteredItems) { item ->
+                                            ElvanPlainSheetItem(
+                                                title = item.label,
+                                                isSelected = item.value == selected,
+                                                colors = colors,
+                                                onTap = { dismissSheet(afterDismiss = { onSelected(item.value) }) }
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ElvanPlainSheetItem(
+    title: String,
+    isSelected: Boolean,
+    colors: ShellColors,
+    onTap: () -> Unit
+) {
+    val ff = LocalAppFontFamily.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = 48.dp)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = ShellDefaults.ripple(colors, bounded = true),
+                onClick = onTap
+            )
+            .padding(horizontal = 32.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = title,
+            style = TextStyle(
+                fontFamily = ff,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Normal
+            ),
+            color = colors.textPrimary.copy(alpha = 0.8f),
+            modifier = Modifier.weight(1f)
+        )
+        val checkAlpha by animateFloatAsState(
+            targetValue = if (isSelected) 1f else 0f,
+            animationSpec = tween(150),
+            label = "checkAlpha"
+        )
+        Spacer(Modifier.width(16.dp))
+        Box(
+            modifier = Modifier.size(20.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            if (checkAlpha > 0f) {
+                Icon(
+                    imageVector = MaterialSymbols.Rounded.Check,
+                    contentDescription = K.navilSelected.tr(),
+                    tint = colors.textPrimary,
+                    modifier = Modifier
+                        .size(20.dp)
+                        .alpha(checkAlpha)
+                )
             }
         }
     }

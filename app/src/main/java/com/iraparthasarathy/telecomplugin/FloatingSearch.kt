@@ -122,8 +122,16 @@ data class FloatingSearchEntry(
     val keywords: List<String> = emptyList(),
     val action: () -> Unit
 ) {
-    val title: String get() = if (AppLangStore.resolved == AppLang.TAMIL) titleTa else titleEn
-    val group: String get() = if (AppLangStore.resolved == AppLang.TAMIL) groupTa else groupEn
+    val title: String get() = when (AppLangStore.resolved) {
+        AppLang.TAMIL -> titleTa
+        AppLang.TAMIL_LATIN -> com.iraparthasarathy.telecomplugin.localization.NavilMozhimaatri.transliterate(titleTa)
+        else -> titleEn
+    }
+    val group: String get() = when (AppLangStore.resolved) {
+        AppLang.TAMIL -> groupTa
+        AppLang.TAMIL_LATIN -> com.iraparthasarathy.telecomplugin.localization.NavilMozhimaatri.transliterate(groupTa)
+        else -> groupEn
+    }
 }
 
 private val DELIM_TABLE = BooleanArray(128).also { t ->

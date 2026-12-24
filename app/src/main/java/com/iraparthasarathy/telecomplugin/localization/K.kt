@@ -437,4 +437,5 @@ object K {
     const val backupSavedFile = "backupSavedFile"
     const val backupSaveFileSubtitle = "backupSaveFileSubtitle"
     const val backupImportFileSubtitle = "backupImportFileSubtitle"
+    const val langTamilLatinDesc = "langTamilLatinDesc"
 }

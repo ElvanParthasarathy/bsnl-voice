@@ -1,6 +1,7 @@
 package com.iraparthasarathy.telecomplugin.localization.language_keys
 
 import com.iraparthasarathy.telecomplugin.localization.K
+import com.iraparthasarathy.telecomplugin.localization.NavilMozhimaatri
 
 /** Tamil translations (brand & technical acronyms stay English). */
 val ta: Map<String, String> = mapOf(
@@ -25,7 +26,7 @@ val ta: Map<String, String> = mapOf(
     K.langTamilDesc to "தமிழ் (Tamil)",
     K.langEnglishDesc to "ஆங்கிலம் (English)",
     K.continueText to "தொடரவும்",
-    K.languageInfo to "இந்த செயலி தமிழ் மற்றும் English ஆகிய இரண்டு மொழிகளை மட்டுமே ஆதரிக்கிறது.",
+    K.languageInfo to "இந்த செயலி தமிழ், Thamizh (Tamil Latin) மற்றும் English ஆகிய மொழிகளை ஆதரிக்கிறது.",
     K.display to "தோற்றம்",
     K.lightMode to "ஒளி நிலை",
     K.darkMode to "இருள் நிலை",
@@ -434,5 +435,16 @@ val ta: Map<String, String> = mapOf(
     K.passphraseLabel to "Backup கடவுச்சொல்",
     K.backupSavedFile to "Backup கோப்பு சேமிக்கப்பட்டது",
     K.backupSaveFileSubtitle to "கடவுச்சொல் (குறைந்தது 4 எழுத்துகள்) அமைத்து .bsnlbak கோப்பைச் சேமிக்கவும்.",
-    K.backupImportFileSubtitle to "இந்த Backup கோப்பைச் சேமிக்கும்போது இட்ட கடவுச்சொல்லை உள்ளிடவும்."
+    K.backupImportFileSubtitle to "இந்த Backup கோப்பைச் சேமிக்கும்போது இட்ட கடவுச்சொல்லை உள்ளிடவும்.",
+    K.langTamilLatinDesc to "Tamil Latin (Tanglish)"
 )
+
+/**
+ * Dynamically generated Tamil Latin (Tanglish / Romanized Tamil) translations
+ * using Udukkai's pure-Kotlin Tolkappiyam NavilMozhimaatri engine.
+ */
+val taLatn: Map<String, String> by lazy {
+    ta.mapValues { (_, tamilText) ->
+        NavilMozhimaatri.transliterate(tamilText).replace("%S", "%s")
+    }
+}

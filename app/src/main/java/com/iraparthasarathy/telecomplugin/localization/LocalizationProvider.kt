@@ -13,20 +13,23 @@ import com.elvan.navil.NavilTheme
 import com.iraparthasarathy.telecomplugin.BuildConfig
 import com.iraparthasarathy.telecomplugin.localization.language_keys.en
 import com.iraparthasarathy.telecomplugin.localization.language_keys.ta
+import com.iraparthasarathy.telecomplugin.localization.language_keys.taLatn
 import java.util.Locale
 
 /**
- * Strictly two supported UI languages: Tamil (`ta`) and English (`en`),
- * plus `SYSTEM` (Device language) which resolves automatically to Tamil or English.
+ * Supported UI languages matching Udukkai: System, Tamil (`ta`),
+ * Tamil Latin / Tanglish (`ta-Latn`), and English (`en`).
  */
 enum class AppLang(val code: String) {
     SYSTEM("system"),
     TAMIL("ta"),
+    TAMIL_LATIN("ta-Latn"),
     ENGLISH("en");
 
     fun resolve(): AppLang = when (this) {
         SYSTEM -> fromDeviceLocale()
         TAMIL -> TAMIL
+        TAMIL_LATIN -> TAMIL_LATIN
         ENGLISH -> ENGLISH
     }
 
@@ -34,12 +37,14 @@ enum class AppLang(val code: String) {
         get() = when (this) {
             SYSTEM -> K.deviceLanguage.trStatic()
             TAMIL -> "தமிழ்"
+            TAMIL_LATIN -> "Thamizh"
             ENGLISH -> "English"
         }
 
     companion object {
         fun fromCode(code: String?): AppLang = when (code) {
             "ta" -> TAMIL
+            "ta-Latn" -> TAMIL_LATIN
             "en" -> ENGLISH
             else -> SYSTEM
         }
@@ -214,6 +219,10 @@ fun String.trWithLang(langCode: String): String {
     val effectiveCode = if (langCode == AppLang.SYSTEM.code) AppLang.fromDeviceLocale().code else langCode
     return when (effectiveCode) {
         AppLang.TAMIL.code -> ta[this] ?: en[this] ?: this
+        AppLang.TAMIL_LATIN.code -> taLatn[this]
+            ?: ta[this]?.let { NavilMozhimaatri.transliterate(it).replace("%S", "%s") }
+            ?: en[this]
+            ?: this
         AppLang.ENGLISH.code -> en[this] ?: ta[this] ?: this
         else -> en[this] ?: ta[this] ?: this
     }

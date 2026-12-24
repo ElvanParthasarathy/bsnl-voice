@@ -74,6 +74,7 @@ fun LanguageSelectScreen(
     val choices = listOf(
         LangChoice(AppLang.SYSTEM, K.deviceLanguage.trWithLang(preview), K.deviceLanguageDescAuto.trWithLang(preview, if (AppLang.fromDeviceLocale() == AppLang.TAMIL) "தமிழ்" else "English")),
         LangChoice(AppLang.TAMIL, "தமிழ்", K.langTamilDesc.trWithLang(preview)),
+        LangChoice(AppLang.TAMIL_LATIN, "Thamizh", K.langTamilLatinDesc.trWithLang(preview)),
         LangChoice(AppLang.ENGLISH, "English", K.langEnglishDesc.trWithLang(preview))
     )
 
