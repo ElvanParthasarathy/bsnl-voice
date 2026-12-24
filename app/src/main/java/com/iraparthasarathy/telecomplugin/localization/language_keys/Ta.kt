@@ -26,7 +26,7 @@ val ta: Map<String, String> = mapOf(
     K.langTamilDesc to "தமிழ் (Tamil)",
     K.langEnglishDesc to "ஆங்கிலம் (English)",
     K.continueText to "தொடரவும்",
-    K.languageInfo to "இந்த செயலி தமிழ், Thamizh (Tamil Latin) மற்றும் English ஆகிய மொழிகளை ஆதரிக்கிறது.",
+    K.languageInfo to "மொழி எல்லா இடங்களிலும் உடனே மாறும்.",
     K.display to "தோற்றம்",
     K.lightMode to "ஒளி நிலை",
     K.darkMode to "இருள் நிலை",
@@ -436,11 +436,11 @@ val ta: Map<String, String> = mapOf(
     K.backupSavedFile to "Backup கோப்பு சேமிக்கப்பட்டது",
     K.backupSaveFileSubtitle to "கடவுச்சொல் (குறைந்தது 4 எழுத்துகள்) அமைத்து .bsnlbak கோப்பைச் சேமிக்கவும்.",
     K.backupImportFileSubtitle to "இந்த Backup கோப்பைச் சேமிக்கும்போது இட்ட கடவுச்சொல்லை உள்ளிடவும்.",
-    K.langTamilLatinDesc to "Tamil Latin (Tanglish)"
+    K.langTamilLatinDesc to "தமிழ் இலத்தீன்"
 )
 
 /**
- * Dynamically generated Tamil Latin (Tanglish / Romanized Tamil) translations
+ * Dynamically generated Tamil Latin (Romanized Tamil) translations
  * using Udukkai's pure-Kotlin Tolkappiyam NavilMozhimaatri engine.
  */
 val taLatn: Map<String, String> by lazy {

@@ -1,7 +1,5 @@
 package com.iraparthasarathy.telecomplugin
 
-import com.iraparthasarathy.telecomplugin.localization.K
-import com.iraparthasarathy.telecomplugin.localization.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,12 +18,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,15 +30,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.elvan.navil.ElvanSheetHandle
 import com.elvan.navil.LocalAppFontFamily
 import com.elvan.navil.ShellBanner
 import com.elvan.navil.rememberShellColors
+import com.iraparthasarathy.telecomplugin.localization.K
+import com.iraparthasarathy.telecomplugin.localization.tr
 
 /**
  * Exact Udukkai-matched floating Home banner card inside `ElvanShell(banners = ...)`.
@@ -74,10 +69,10 @@ fun rememberAppUpdateBanner(): ShellBanner? {
 }
 
 /**
- * Exact Udukkai-matched modal bottom sheet showing aggregated release notes,
- * download progress (MB / %), and silent PackageInstaller trigger button.
+ * Exact 1:1 port of Udukkai's `WhatsNewSheet` using `ElvanBottomSheetFrame`
+ * (frosted glass `colors.surface` sheet, fixed max `460.dp` height, scrollable notes,
+ * capsule action button, and download/install progress).
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WhatsNewSheet(
     release: AppUpdate.Release,
@@ -87,16 +82,8 @@ fun WhatsNewSheet(
     val ff = LocalAppFontFamily.current
     val colors = rememberShellColors()
     val phase = AppUpdate.phase
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val maxBody = (LocalConfiguration.current.screenHeightDp * 0.72f).dp
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = colors.surface,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        dragHandle = { ElvanSheetHandle(colors = colors) }
-    ) {
+    ElvanBottomSheetFrame(onDismissRequest = onDismiss, colors = colors) { maxBody ->
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -112,7 +99,7 @@ fun WhatsNewSheet(
                 color = colors.textPrimary
             )
 
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(4.dp))
 
             Surface(
                 shape = CircleShape,
@@ -130,6 +117,7 @@ fun WhatsNewSheet(
 
             Spacer(Modifier.height(20.dp))
 
+            // Aggregated release notes across skipped versions: the only part that scrolls
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -278,7 +266,7 @@ fun WhatsNewSheet(
                 }
             }
 
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(32.dp))
         }
     }
 }

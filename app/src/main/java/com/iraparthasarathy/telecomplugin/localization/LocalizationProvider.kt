@@ -18,7 +18,7 @@ import java.util.Locale
 
 /**
  * Supported UI languages matching Udukkai: System, Tamil (`ta`),
- * Tamil Latin / Tanglish (`ta-Latn`), and English (`en`).
+ * Tamil Latin (`ta-Latn`), and English (`en`).
  */
 enum class AppLang(val code: String) {
     SYSTEM("system"),

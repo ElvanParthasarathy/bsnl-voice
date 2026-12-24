@@ -25,7 +25,7 @@ val en: Map<String, String> = mapOf(
     K.langTamilDesc to "Tamil",
     K.langEnglishDesc to "English",
     K.continueText to "Continue",
-    K.languageInfo to "This app supports Tamil, Thamizh (Tamil Latin), and English.",
+    K.languageInfo to "The language changes everywhere at once.",
     K.display to "Display",
     K.lightMode to "Light Mode",
     K.darkMode to "Dark Mode",
@@ -435,5 +435,5 @@ val en: Map<String, String> = mapOf(
     K.backupSavedFile to "Backup file saved",
     K.backupSaveFileSubtitle to "Set a password (min 4 chars), then choose where to save your .bsnlbak file.",
     K.backupImportFileSubtitle to "Enter the password used when this backup file was saved.",
-    K.langTamilLatinDesc to "Tamil Latin (Tanglish)"
+    K.langTamilLatinDesc to "Thamizh Latin"
 )
