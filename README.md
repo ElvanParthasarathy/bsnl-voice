@@ -2,16 +2,19 @@
   <img src="./icon.png" alt="BSNL Voice icon" width="112" height="112" />
 </p>
 
-<h1 align="center">BSNL Voice (BSNL குரல்)</h1>
+<h1 align="center">BSNL Voice (BSNL குரல்) — Android BSNL FTTH SIP Dialer Client</h1>
 
 <p align="center">
-  <strong>Use your BSNL FTTH landline directly inside your phone's native Android dialer.</strong><br/>
-  No account required · No cloud · Local-only storage · Powered by <code>iraps-sip v1.0.0</code>
+  <strong>Use your BSNL FTTH VoIP landline directly inside your phone's native Android dialer.</strong><br/>
+  Free SIP client for Android · No sign-in · Local-only storage · Powered by <code>iraps-sip v1.0.0</code>
 </p>
 
 <p align="center">
   <a href="https://github.com/ElvanParthasarathy/bsnl-voice/releases/download/v1.1.4/BSNLVoice-public-v1.1.4.apk">
     <img src="https://img.shields.io/badge/Download-v1.1.4%20APK%20(No%20Sign--In)-0EBB4D?style=for-the-badge&logo=android&logoColor=white" alt="Download BSNL Voice v1.1.4 APK" />
+  </a>
+  <a href="https://elvanparthasarathy.vercel.app/products/bsnl-voice">
+    <img src="https://img.shields.io/badge/Website-BSNL%20Voice%20Page-111111?style=for-the-badge" alt="BSNL Voice Website" />
   </a>
   <a href="https://github.com/ElvanParthasarathy/bsnl-voice/releases/latest">
     <img src="https://img.shields.io/badge/Release-v1.1.4%20Stable-0072DE?style=for-the-badge" alt="Latest Release" />
@@ -148,6 +151,19 @@ Fiber Line
 
 ---
 
+## Troubleshooting & FAQ
+
+| Symptom | Likely Cause | Fix |
+| --- | --- | --- |
+| **`408 Request Timeout` / unreachable** | Wi-Fi cannot reach BSNL's private Voice VLAN (`10.x.x.x:5060`) | Re-check **Step 2** (Voice WAN route / bridge) and make sure you are connected to your home FTTH Wi-Fi (not mobile data). |
+| **`403 Forbidden` / `401 Unauthorized`** | Wrong SIP username format or password | Copy the exact Auth User ID from your ONT (try with/without `+91` or leading `0` as configured in the router). |
+| **Call connects, no voice / one-way audio** | Router **SIP ALG** interfering or **Double NAT** from a second router | Turn **SIP ALG = OFF** on the ONT and switch extra routers to **AP Mode** (DHCP OFF, LAN-to-LAN) as shown in **Step 3**. |
+| **Incoming calls don't ring in background** | Battery optimization killed the service | Open **Calling Features → Reliability** and allow unrestricted background activity. |
+| **Second phone disconnects the first** | BSNL SIP allows **1 active registration per line** | Toggle **Off** on the first phone before turning **On** on the other phone. |
+| **Works like Zoiper / Linphone / MicroSIP?** | Yes — but **native to Android's Phone app** | Uses Android Telecom `PhoneAccount`, so calls appear in your regular dialer, Call Log, Bluetooth car/headset controls, and caller ID UI. |
+
+---
+
 ## Important Notes
 
 - **One active phone at a time:** BSNL's SIP server normally allows only **1 active registration per landline**. Toggle **Off** on one phone before switching to another. (Your regular physical RJ11 phone plugged into the ONT may continue ringing depending on your exchange configuration.)
@@ -159,6 +175,7 @@ Fiber Line
 
 ## Links
 
+- **Official App Page & Screenshots:** https://elvanparthasarathy.vercel.app/products/bsnl-voice
 - **Public Releases & APK Downloads:** https://github.com/ElvanParthasarathy/bsnl-voice/releases
-- **Open-Source SIP Engine (`iraps-sip`):** https://github.com/ElvanParthasarathy/iraparthasarathy-sip
+- **Open-Source Android SIP Engine (`iraps-sip`):** https://github.com/ElvanParthasarathy/iraparthasarathy-sip
 - **Developer Portfolio:** https://elvanparthasarathy.vercel.app
