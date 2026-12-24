@@ -589,4 +589,26 @@ object S {
     val relNiece get() = t("மருமகள்", "Niece")
     val relCousin get() = t("உறவினர் (Cousin)", "Cousin")
     val relOther get() = t("குடும்பத்தினர்", "Family / Other")
+
+    // Unified SIP Account screen (Login-screen style) & clean Family Devices labels
+    val secAccounts get() = t("கணக்குகள்", "Accounts")
+    val sipAccountTitle get() = t("SIP கணக்கு", "SIP account")
+    val sipAccountSubtitle get() = t(
+        "உங்கள் BSNL FTTH SIP விவரங்களை ஒரே இடத்தில் சேமிக்கவும்.",
+        "Enter your BSNL FTTH SIP details and save once."
+    )
+    val sipServerRequired get() = t("SIP Server IP தேவை", "SIP server IP is required")
+    val sipPortInvalid get() = t("சரியான Port (1–65535) உள்ளிடவும்", "Enter a valid port (1–65535)")
+    val sipUsernameRequired get() = t("பயனர் பெயர் தேவை", "Username is required")
+    val sipSavedToast get() = t("SIP கணக்கு சேமிக்கப்பட்டது", "SIP account saved")
+    val statusReadyShort get() = t("தயார்", "Ready")
+    val statusReadyThisPhone get() = t("இந்தப் போன், தயார்", "This phone, ready")
+    val statusOfflineShort get() = t("ஆஃப்லைன்", "Offline")
+    val turnOffActiveLine get() = t("இயங்கும் இணைப்பை நிறுத்து", "Turn off active line")
+    val turnOffActiveLineDesc get() = t("எல்லாப் போன்களையும் OFF நிலைக்கு மாற்றும்", "Sets every family device to Off")
+    val deviceDetailsTitle get() = t("சாதன விவரம்", "Device details")
+    val connectionLabel get() = t("இணைப்பு", "Connection")
+    val networkLabel get() = t("நெட்வொர்க்", "Network")
+    val secDetails get() = t("விவரங்கள்", "Details")
+    val makeDeviceActiveTitle get() = t("இந்தச் சாதனத்தை இயக்கு", "Make active")
 }

@@ -12,6 +12,7 @@ object IraAuthManager {
     val isLoggedIn: Boolean = true
     val signedInEmail: String? = null
     val signedInDisplayName: String? = null
+    val signedInPhotoUrl: String? = null
     val isGoogleProvider: Boolean = false
     val hasPassword: Boolean = false
     val isGoogleLinked: Boolean = false
@@ -33,4 +34,5 @@ object IraAuthManager {
     fun onBoot(context: Context) = Unit
     fun openAccountSettings(context: Context) = Unit
     fun openFamilyDevices(context: Context) = Unit
+    fun openFamilyDeviceDetail(context: Context, deviceId: String) = Unit
 }

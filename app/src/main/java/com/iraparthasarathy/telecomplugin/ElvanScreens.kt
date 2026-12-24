@@ -176,14 +176,8 @@ fun BsnlPluginApp(
             FloatingSearchEntry("அழைப்புக் கணக்கு", "Calling account", "நிலை மற்றும் அழைப்பு", "Status & Calling", MaterialSymbols.Rounded.Call, listOf("calling account", "sim", "dialer", "enable", "phoneaccount")) {
                 onOpenCallingAccounts()
             },
-            FloatingSearchEntry("SIP Server & Port", "SIP server & port", "SIP கணக்கு", "SIP Account", MaterialSymbols.Rounded.Storage, listOf("server", "port", "ip", "5060", "proxy", "domain")) {
-                showServerSheet = true
-            },
-            FloatingSearchEntry("பயனர் பெயர் (Username)", "Username", "SIP கணக்கு", "SIP Account", MaterialSymbols.Rounded.Person, listOf("username", "login", "auth", "sip")) {
-                showUserSheet = true
-            },
-            FloatingSearchEntry("கடவுச்சொல் (Password)", "Password", "SIP கணக்கு", "SIP Account", MaterialSymbols.Rounded.Key, listOf("password", "secret", "auth", "sip")) {
-                showPassSheet = true
+            FloatingSearchEntry("SIP கணக்கு", "SIP account", "கணக்குகள்", "Accounts", MaterialSymbols.Rounded.Storage, listOf("server", "port", "ip", "5060", "proxy", "domain", "username", "password", "auth", "sip")) {
+                ctx.startActivity(Intent(ctx, SipAccountActivity::class.java))
             },
             FloatingSearchEntry("Backup / Restore", "Backup / restore", "SIP கணக்கு", "SIP Account", MaterialSymbols.Rounded.Lock, listOf("backup", "restore", "export", "import", "transfer", "phone")) {
                 showBackupSheet = true
@@ -911,46 +905,7 @@ private fun HomeScreen(
                 }
             }
 
-            // Group 3: SIP Account & Backup (credentials rarely touched once synced)
-            item(key = "sec_account") {
-                DisabledSectionBox(enabled = engineEnabled) {
-                ElvanSettingsSection(title = S.secAccount, colors = colors) {
-                    ElvanSettingsRow(
-                        icon = MaterialSymbols.Rounded.Storage,
-                        title = S.serverAndPort,
-                        description = if (config.server.isNotBlank()) "${config.server}:${config.port}" else S.notSet,
-                        onClick = onOpenServer,
-                        colors = colors
-                    )
-                    ElvanSettingsDivider(colors = colors)
-                    ElvanSettingsRow(
-                        icon = MaterialSymbols.Rounded.Person,
-                        title = S.username,
-                        description = config.username.ifBlank { S.notSet },
-                        onClick = onOpenUsername,
-                        colors = colors
-                    )
-                    ElvanSettingsDivider(colors = colors)
-                    ElvanSettingsRow(
-                        icon = MaterialSymbols.Rounded.Key,
-                        title = S.password,
-                        description = if (config.password.isNotBlank()) "•".repeat(config.password.length.coerceAtMost(14)) else S.notSet,
-                        onClick = onOpenPassword,
-                        colors = colors
-                    )
-                    ElvanSettingsDivider(colors = colors)
-                    ElvanSettingsRow(
-                        icon = MaterialSymbols.Rounded.Lock,
-                        title = S.backupRestore,
-                        description = S.backupRestoreDesc,
-                        onClick = onOpenBackup,
-                        colors = colors
-                    )
-                }
-                }
-            }
-
-            // Group 4: Preferences (appearance & language)
+            // Group 3: Preferences (appearance & language)
             item(key = "sec_preferences") {
                 ElvanSettingsSection(title = S.secPreferences, colors = colors) {
                     ElvanSettingsRow(
@@ -971,11 +926,19 @@ private fun HomeScreen(
                 }
             }
 
-            // Group 5: Account & Family Devices (personal flavor only — Sign out, Google link, Password & Sync stay inside)
-            if (BuildConfig.HAS_FIREBASE) {
-                item(key = "sec_cloud_account") {
-                    val acctCtx = LocalContext.current
-                    ElvanSettingsSection(title = S.secCloudAccount, colors = colors) {
+            // Group 4: Accounts (unified Google-style SIP Account + Family devices + Google Account with photo)
+            item(key = "sec_accounts") {
+                val acctCtx = LocalContext.current
+                ElvanSettingsSection(title = S.secAccounts, colors = colors) {
+                    ElvanSettingsRow(
+                        icon = MaterialSymbols.Rounded.Storage,
+                        title = S.sipAccountTitle,
+                        description = config.username.ifBlank { S.notSet },
+                        onClick = { acctCtx.startActivity(Intent(acctCtx, SipAccountActivity::class.java)) },
+                        colors = colors
+                    )
+                    if (BuildConfig.HAS_FIREBASE) {
+                        ElvanSettingsDivider(colors = colors)
                         ElvanSettingsRow(
                             icon = MaterialSymbols.Rounded.Call,
                             title = S.familyDevicesTitle,
@@ -984,9 +947,10 @@ private fun HomeScreen(
                             colors = colors
                         )
                         ElvanSettingsDivider(colors = colors)
-                        ElvanSettingsRow(
-                            icon = MaterialSymbols.Rounded.Person,
-                            title = IraAuthManager.signedInDisplayName?.takeIf { it.isNotBlank() } ?: S.secCloudAccount,
+                        val acctName = IraAuthManager.signedInDisplayName?.takeIf { it.isNotBlank() } ?: S.secCloudAccount
+                        GoogleAccountRow(
+                            photoUrl = IraAuthManager.signedInPhotoUrl,
+                            title = acctName,
                             description = IraAuthManager.signedInEmail.orEmpty(),
                             onClick = onEditRtdbUrl,
                             colors = colors
@@ -1475,6 +1439,69 @@ internal fun ElvanTogglePillCard(
                 Spacer(modifier = Modifier.width(12.dp))
                 trailing()
             }
+        }
+    }
+}
+
+@Composable
+internal fun GoogleAccountRow(
+    photoUrl: String?,
+    title: String,
+    description: String,
+    onClick: () -> Unit,
+    colors: ShellColors
+) {
+    val ff = LocalAppFontFamily.current
+    val rippleColor = if (colors.isDark) Color.White.copy(alpha = 0.14f) else Color.Black.copy(alpha = 0.08f)
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = androidx.compose.material3.ripple(color = rippleColor, bounded = true),
+                onClick = onClick
+            ),
+        color = Color.Transparent
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            GoogleAvatar(
+                photoUrl = photoUrl,
+                displayName = title,
+                colors = colors,
+                size = 38.dp
+            )
+            Spacer(Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = TextStyle(fontFamily = ff, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 20.sp),
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (description.isNotBlank()) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = description,
+                        style = TextStyle(fontFamily = ff, fontSize = 13.sp, lineHeight = 17.sp),
+                        color = colors.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            Spacer(Modifier.width(8.dp))
+            Icon(
+                imageVector = MaterialSymbols.Rounded.ChevronRight,
+                contentDescription = null,
+                tint = colors.textSecondary,
+                modifier = Modifier.size(20.dp)
+            )
         }
     }
 }
