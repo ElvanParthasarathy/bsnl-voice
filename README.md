@@ -19,7 +19,7 @@
   <a href="https://github.com/ElvanParthasarathy/bsnl-voice/releases/latest">
     <img src="https://img.shields.io/badge/Release-v1.1.4%20Stable-0072DE?style=for-the-badge" alt="Latest Release" />
   </a>
-  <a href="https://github.com/ElvanParthasarathy/iraparthasarathy-sip">
+  <a href="https://github.com/ElvanParthasarathy/iraps-sip">
     <img src="https://img.shields.io/badge/Engine-iraps--sip%20v1.0.0-222222?style=for-the-badge" alt="iraps-sip Engine" />
   </a>
 </p>
@@ -177,5 +177,5 @@ Fiber Line
 
 - **Official App Page & Screenshots:** https://elvanparthasarathy.vercel.app/products/bsnl-voice
 - **Public Releases & APK Downloads:** https://github.com/ElvanParthasarathy/bsnl-voice/releases
-- **Open-Source Android SIP Engine (`iraps-sip`):** https://github.com/ElvanParthasarathy/iraparthasarathy-sip
+- **Open-Source Android SIP Engine (`iraps-sip`):** https://github.com/ElvanParthasarathy/iraps-sip
 - **Developer Portfolio:** https://elvanparthasarathy.vercel.app
