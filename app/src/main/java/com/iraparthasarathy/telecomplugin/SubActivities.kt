@@ -707,12 +707,13 @@ class CallRecordingActivity : BaseElvanSubActivity() {
                                         },
                                         colors = colors
                                     ) {
-                                        ElvanDropdownPillField(
+                                        ElvanBottomSheetPillField(
                                             label = K.recFormat.tr(),
+                                            selectedValue = draftFormat,
                                             selectedLabel = if (draftFormat == IraRecordFormat.WAV) K.recFormatWav.tr() else K.recFormatM4a.tr(),
-                                            options = listOf(
-                                                Triple(IraRecordFormat.M4A, K.recFormatM4a.tr(), MaterialSymbols.Rounded.Mic),
-                                                Triple(IraRecordFormat.WAV, K.recFormatWav.tr(), MaterialSymbols.Rounded.Tune)
+                                            items = listOf(
+                                                ElvanSelectionItem(IraRecordFormat.M4A, K.recFormatM4a.tr()),
+                                                ElvanSelectionItem(IraRecordFormat.WAV, K.recFormatWav.tr())
                                             ),
                                             onSelect = { draftFormat = it },
                                             colors = colors
@@ -756,13 +757,14 @@ class CallRecordingActivity : BaseElvanSubActivity() {
                                         },
                                         colors = colors
                                     ) {
-                                        ElvanDropdownPillField(
+                                        ElvanBottomSheetPillField(
                                             label = K.autoDelete.tr(),
+                                            selectedValue = draftWipeDays,
                                             selectedLabel = wipeDaysLabel(draftWipeDays),
-                                            options = listOf(
-                                                Triple(30, K.days30.tr(), MaterialSymbols.Rounded.Delete),
-                                                Triple(90, K.days90.tr(), MaterialSymbols.Rounded.Delete),
-                                                Triple(0, K.keepForever.tr(), MaterialSymbols.Rounded.CheckCircle)
+                                            items = listOf(
+                                                ElvanSelectionItem(30, K.days30.tr()),
+                                                ElvanSelectionItem(90, K.days90.tr()),
+                                                ElvanSelectionItem(0, K.keepForever.tr())
                                             ),
                                             onSelect = { draftWipeDays = it },
                                             colors = colors

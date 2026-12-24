@@ -422,7 +422,7 @@ val ta: Map<String, String> = mapOf(
     K.deselectAll to "அனைத்தையும் நீக்கு",
     K.swipeDownToClose to "மூட கீழே இழுக்கவும்",
     K.exportBackupTitle to "Backup கோப்பு சேமி",
-    K.exportBackupDesc to "ஒரே குறியாக்கிய .bsnlbak கோப்பைச் சேமிக்கவும்",
+    K.exportBackupDesc to "ஒரே தட்டலில் .bsnlbak கோப்பாகச் சேமிக்கவும்",
     K.importBackupTitle to "கோப்பிலிருந்து மீட்டெடு",
     K.importBackupDesc to ".bsnlbak Backup கோப்பைத் தேர்ந்தெடுக்கவும்",
     K.turnOffLineConfirmTitle to "இயங்கும் இணைப்பை நிறுத்தவா?",

@@ -62,6 +62,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.composables.icons.materialsymbols.MaterialSymbols as ComposeSymbols
+import com.composables.icons.materialsymbols.rounded.Fast_forward
+import com.composables.icons.materialsymbols.rounded.Fast_rewind
 import com.composables.icons.materialsymbols.roundedfilled.Pause
 import com.composables.icons.materialsymbols.roundedfilled.Play_arrow
 import com.elvan.navil.Dimens
@@ -798,7 +800,12 @@ private fun SwipeDismissAudioPlayerBar(
                     .clickable { controller.skipBy(-10_000L) },
                 contentAlignment = Alignment.Center
             ) {
-                Text("-10", style = TextStyle(fontFamily = ff, fontSize = 11.5.sp, fontWeight = FontWeight.Bold), color = colors.textPrimary)
+                Icon(
+                    imageVector = ComposeSymbols.Rounded.Fast_rewind,
+                    contentDescription = K.skipBack10.tr(),
+                    tint = colors.textPrimary,
+                    modifier = Modifier.size(22.dp)
+                )
             }
             Box(
                 modifier = Modifier
@@ -823,7 +830,12 @@ private fun SwipeDismissAudioPlayerBar(
                     .clickable { controller.skipBy(10_000L) },
                 contentAlignment = Alignment.Center
             ) {
-                Text("+10", style = TextStyle(fontFamily = ff, fontSize = 11.5.sp, fontWeight = FontWeight.Bold), color = colors.textPrimary)
+                Icon(
+                    imageVector = ComposeSymbols.Rounded.Fast_forward,
+                    contentDescription = K.skipForward10.tr(),
+                    tint = colors.textPrimary,
+                    modifier = Modifier.size(22.dp)
+                )
             }
         }
     }

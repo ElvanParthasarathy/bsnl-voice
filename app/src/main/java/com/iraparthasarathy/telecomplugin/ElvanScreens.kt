@@ -702,12 +702,9 @@ fun BsnlPluginApp(
     }
 
     if (showBackupSheet) {
-        var exportPass by remember { mutableStateOf("") }
-        var exportErr by remember { mutableStateOf<String?>(null) }
         var pendingImportUri by remember { mutableStateOf<android.net.Uri?>(null) }
         var importPass by remember { mutableStateOf("") }
         var importErr by remember { mutableStateOf<String?>(null) }
-        var askingExportPass by remember { mutableStateOf(false) }
 
         val createBackupLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
             contract = androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/octet-stream")
@@ -717,7 +714,7 @@ fun BsnlPluginApp(
                 return@rememberLauncherForActivityResult
             }
             try {
-                val content = BsnlBackupFileHelper.buildBackupFileContent(config, exportPass)
+                val content = BsnlBackupFileHelper.buildPlainBackupFileContent(config)
                 BsnlBackupFileHelper.writeToUri(ctx, uri, content)
                 ElvanSnackbar.show(K.backupSavedFile.trStatic())
             } catch (_: Exception) {
@@ -733,12 +730,25 @@ fun BsnlPluginApp(
                 showBackupSheet = false
                 return@rememberLauncherForActivityResult
             }
-            importPass = ""
-            importErr = null
-            pendingImportUri = uri
+            try {
+                val raw = BsnlBackupFileHelper.readFromUri(ctx, uri)
+                if (BsnlBackupFileHelper.isLegacyEncrypted(raw)) {
+                    importPass = ""
+                    importErr = null
+                    pendingImportUri = uri
+                } else {
+                    val restored = BsnlBackupFileHelper.parsePlainBackupFileContent(raw, config)
+                    onSaveConfig(restored, true)
+                    ElvanSnackbar.show(K.backupRestored.trStatic())
+                    showBackupSheet = false
+                }
+            } catch (_: Exception) {
+                ElvanSnackbar.show(K.backupFailed.trStatic())
+                showBackupSheet = false
+            }
         }
 
-        if (!askingExportPass && pendingImportUri == null) {
+        if (pendingImportUri == null) {
             ElvanActionCard(
                 visible = true,
                 title = K.backupRestore.tr(),
@@ -748,9 +758,7 @@ fun BsnlPluginApp(
                 onTertiary = { openBackupLauncher.launch(arrayOf("*/*")) },
                 onDismissRequest = { showBackupSheet = false },
                 onConfirm = {
-                    exportPass = ""
-                    exportErr = null
-                    askingExportPass = true
+                    createBackupLauncher.launch(BsnlBackupFileHelper.suggestedFileName())
                 },
                 colors = colors
             ) {
@@ -761,26 +769,6 @@ fun BsnlPluginApp(
                 )
             }
         }
-
-        BsnlPassphraseDialog(
-            visible = askingExportPass,
-            title = K.exportBackupTitle.tr(),
-            subtitle = K.backupSaveFileSubtitle.tr(),
-            confirmText = K.save.tr(),
-            passphrase = exportPass,
-            onPassphraseChange = { exportPass = it; exportErr = null },
-            errorText = exportErr,
-            onDismissRequest = { askingExportPass = false; showBackupSheet = false },
-            onConfirm = {
-                if (exportPass.length < 4) {
-                    exportErr = K.passphraseHint.trStatic()
-                    return@BsnlPassphraseDialog
-                }
-                askingExportPass = false
-                createBackupLauncher.launch(BsnlBackupFileHelper.suggestedFileName())
-            },
-            colors = colors
-        )
 
         val uriToRestore = pendingImportUri
         BsnlPassphraseDialog(

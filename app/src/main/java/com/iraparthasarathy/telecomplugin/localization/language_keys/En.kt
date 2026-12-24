@@ -422,7 +422,7 @@ val en: Map<String, String> = mapOf(
     K.deselectAll to "Deselect all",
     K.swipeDownToClose to "Swipe down to close",
     K.exportBackupTitle to "Save backup file",
-    K.exportBackupDesc to "Save one encrypted .bsnlbak file",
+    K.exportBackupDesc to "Save one .bsnlbak file in one tap",
     K.importBackupTitle to "Restore from file",
     K.importBackupDesc to "Pick a .bsnlbak backup file to restore",
     K.turnOffLineConfirmTitle to "Turn off active line?",

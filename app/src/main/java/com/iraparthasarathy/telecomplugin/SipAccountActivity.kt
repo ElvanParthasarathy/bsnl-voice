@@ -78,11 +78,7 @@ class SipAccountActivity : BaseElvanSubActivity() {
         var showDraftPass by remember { mutableStateOf(false) }
         var errorText by remember { mutableStateOf<String?>(null) }
 
-        // Single-file Backup & Restore dialog states
-        var showExportDialog by remember { mutableStateOf(false) }
-        var exportPass by remember { mutableStateOf("") }
-        var exportError by remember { mutableStateOf<String?>(null) }
-
+        // Single-file one-tap Backup & Restore (legacy encrypted prompt only if an old file is selected)
         var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
         var importPass by remember { mutableStateOf("") }
         var importError by remember { mutableStateOf<String?>(null) }
@@ -107,9 +103,8 @@ class SipAccountActivity : BaseElvanSubActivity() {
         ) { uri ->
             if (uri == null) return@rememberLauncherForActivityResult
             try {
-                val content = BsnlBackupFileHelper.buildBackupFileContent(cfg, exportPass)
+                val content = BsnlBackupFileHelper.buildPlainBackupFileContent(cfg)
                 BsnlBackupFileHelper.writeToUri(ctx, uri, content)
-                exportPass = ""
                 ElvanSnackbar.show(K.backupSavedFile.trStatic())
             } catch (_: Exception) {
                 ElvanSnackbar.show(K.backupFailed.trStatic())
@@ -120,9 +115,20 @@ class SipAccountActivity : BaseElvanSubActivity() {
             contract = ActivityResultContracts.OpenDocument()
         ) { uri ->
             if (uri == null) return@rememberLauncherForActivityResult
-            importPass = ""
-            importError = null
-            pendingImportUri = uri
+            try {
+                val raw = BsnlBackupFileHelper.readFromUri(ctx, uri)
+                if (BsnlBackupFileHelper.isLegacyEncrypted(raw)) {
+                    importPass = ""
+                    importError = null
+                    pendingImportUri = uri
+                } else {
+                    val restored = BsnlBackupFileHelper.parsePlainBackupFileContent(raw, cfg)
+                    persist(restored, reregister = true)
+                    ElvanSnackbar.show(K.backupRestored.trStatic())
+                }
+            } catch (_: Exception) {
+                ElvanSnackbar.show(K.backupFailed.trStatic())
+            }
         }
 
         ElvanShell(
@@ -358,9 +364,7 @@ class SipAccountActivity : BaseElvanSubActivity() {
                             title = K.exportBackupTitle.tr(),
                             description = K.exportBackupDesc.tr(),
                             onClick = {
-                                exportPass = ""
-                                exportError = null
-                                showExportDialog = true
+                                createBackupLauncher.launch(BsnlBackupFileHelper.suggestedFileName())
                             },
                             colors = colors
                         )
@@ -376,26 +380,6 @@ class SipAccountActivity : BaseElvanSubActivity() {
                 }
             }
         }
-
-        BsnlPassphraseDialog(
-            visible = showExportDialog,
-            title = K.exportBackupTitle.tr(),
-            subtitle = K.backupSaveFileSubtitle.tr(),
-            confirmText = K.save.tr(),
-            passphrase = exportPass,
-            onPassphraseChange = { exportPass = it; exportError = null },
-            errorText = exportError,
-            onDismissRequest = { showExportDialog = false },
-            onConfirm = {
-                if (exportPass.length < 4) {
-                    exportError = K.passphraseHint.trStatic()
-                    return@BsnlPassphraseDialog
-                }
-                showExportDialog = false
-                createBackupLauncher.launch(BsnlBackupFileHelper.suggestedFileName())
-            },
-            colors = colors
-        )
 
         val importUri = pendingImportUri
         BsnlPassphraseDialog(

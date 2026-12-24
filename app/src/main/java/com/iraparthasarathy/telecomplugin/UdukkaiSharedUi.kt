@@ -378,8 +378,85 @@ fun BsnlPassphraseDialog(
 }
 
 /**
- * Single-file backup helper matching Udukkai's smart one-file export & normal file-picker restore.
- * Supports `.bsnlbak` JSON wrappers and legacy raw `IRABACKUP1:...` files seamlessly.
+ * Udukkai-style labeled pill selector that opens the rock-solid bottom-up
+ * [UdukkaiSelectionBottomSheet] (exact pattern of Udukkai's `ElvanSettingsDropdown`).
+ */
+@Composable
+fun <T> ElvanBottomSheetPillField(
+    label: String,
+    selectedValue: T,
+    selectedLabel: String,
+    items: List<ElvanSelectionItem<T>>,
+    onSelect: (T) -> Unit,
+    colors: ShellColors,
+    showSearch: Boolean = false,
+    modifier: Modifier = Modifier
+) {
+    val ff = LocalAppFontFamily.current
+    var sheetOpen by remember { mutableStateOf(false) }
+
+    Column(modifier = modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start) {
+        Text(
+            text = label,
+            style = TextStyle(
+                fontFamily = ff,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Normal,
+                letterSpacing = 0.3.sp
+            ),
+            color = colors.textPrimary.copy(alpha = 0.5f),
+            modifier = Modifier.padding(start = 16.dp, bottom = 8.dp)
+        )
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .clip(RoundedCornerShape(100.dp))
+                .clickable { sheetOpen = true },
+            shape = RoundedCornerShape(100.dp),
+            color = colors.iconBg,
+            shadowElevation = 0.dp
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = selectedLabel,
+                    style = TextStyle(fontFamily = ff, fontSize = 15.sp, fontWeight = FontWeight.Medium),
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(Modifier.width(8.dp))
+                Icon(
+                    imageVector = MaterialSymbols.Rounded.KeyboardArrowDown,
+                    contentDescription = null,
+                    tint = colors.textSecondary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+    }
+
+    UdukkaiSelectionBottomSheet(
+        visible = sheetOpen,
+        title = label,
+        items = items,
+        selected = selectedValue,
+        onSelected = onSelect,
+        onDismissRequest = { sheetOpen = false },
+        colors = colors,
+        showSearch = showSearch
+    )
+}
+
+/**
+ * Single-file plain JSON backup helper (no passphrase prompt on save/restore).
+ * Still detects and restores legacy passphrase-encrypted `.bsnlbak` / `IRABACKUP1:` files.
  */
 object BsnlBackupFileHelper {
     const val FILE_EXTENSION = "bsnlbak"
@@ -390,14 +467,60 @@ object BsnlBackupFileHelper {
         return "BSNL_Voice_Backup_$stamp.$FILE_EXTENSION"
     }
 
-    fun buildBackupFileContent(config: IraSipConfig, passphrase: String): String {
-        val encrypted = IraSecretBox.exportBackup(config, passphrase)
-        return JSONObject().apply {
-            put("format", FORMAT_TAG)
-            put("version", 1)
-            put("createdAt", System.currentTimeMillis())
-            put("payload", encrypted)
-        }.toString(2)
+    fun buildPlainBackupFileContent(config: IraSipConfig): String = JSONObject().apply {
+        put("format", FORMAT_TAG)
+        put("version", 2)
+        put("encrypted", false)
+        put("createdAt", System.currentTimeMillis())
+        put("server", config.server)
+        put("port", config.port)
+        put("domain", config.domain)
+        put("outboundProxy", config.outboundProxy)
+        put("outboundProxyPort", config.outboundProxyPort)
+        put("username", config.username)
+        put("authUsername", config.authUsername)
+        put("password", config.password)
+        put("autoRecordCalls", config.autoRecordCalls)
+        put("recordStereo", config.recordStereo)
+        put("recordFormat", config.recordFormat.name)
+        put("recordingAutoDeleteDays", config.recordingAutoDeleteDays)
+        put("dropAlertEnabled", config.dropAlertEnabled)
+    }.toString(2)
+
+    fun isLegacyEncrypted(raw: String): Boolean {
+        val trimmed = raw.trim()
+        if (trimmed.startsWith("IRABACKUP1:")) return true
+        if (!trimmed.startsWith("{")) return false
+        return try {
+            val obj = JSONObject(trimmed)
+            obj.has("payload") && !obj.has("server")
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    fun parsePlainBackupFileContent(raw: String, fallback: IraSipConfig): IraSipConfig {
+        val obj = JSONObject(raw.trim())
+        val recFmt = runCatching {
+            com.iraparthasarathy.sip.IraRecordFormat.valueOf(
+                obj.optString("recordFormat", fallback.recordFormat.name)
+            )
+        }.getOrDefault(fallback.recordFormat)
+        return fallback.copy(
+            server = obj.optString("server", fallback.server),
+            port = obj.optInt("port", fallback.port.takeIf { it > 0 } ?: 5060),
+            domain = obj.optString("domain", obj.optString("server", fallback.domain)),
+            outboundProxy = obj.optString("outboundProxy", obj.optString("server", fallback.outboundProxy)),
+            outboundProxyPort = obj.optInt("outboundProxyPort", obj.optInt("port", 5060)),
+            username = obj.optString("username", fallback.username),
+            authUsername = obj.optString("authUsername", obj.optString("username", fallback.authUsername)),
+            password = obj.optString("password", fallback.password),
+            autoRecordCalls = obj.optBoolean("autoRecordCalls", fallback.autoRecordCalls),
+            recordStereo = obj.optBoolean("recordStereo", fallback.recordStereo),
+            recordFormat = recFmt,
+            recordingAutoDeleteDays = obj.optInt("recordingAutoDeleteDays", fallback.recordingAutoDeleteDays),
+            dropAlertEnabled = obj.optBoolean("dropAlertEnabled", fallback.dropAlertEnabled)
+        )
     }
 
     fun parseBackupFileContent(raw: String, passphrase: String, fallback: IraSipConfig): IraSipConfig {
