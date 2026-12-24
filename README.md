@@ -10,14 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ElvanParthasarathy/bsnl-voice/releases/download/v1.1.6/BSNLVoice-public-v1.1.6.apk">
-    <img src="https://img.shields.io/badge/Download-v1.1.6%20APK%20(No%20Sign--In)-0EBB4D?style=for-the-badge&logo=android&logoColor=white" alt="Download BSNL Voice v1.1.6 APK" />
+  <a href="https://github.com/ElvanParthasarathy/bsnl-voice/releases/latest">
+    <img src="https://img.shields.io/github/v/release/ElvanParthasarathy/bsnl-voice?label=Download%20Latest%20APK&color=0EBB4D&style=for-the-badge&logo=android&logoColor=white" alt="Download Latest BSNL Voice APK" />
   </a>
   <a href="https://elvanparthasarathy.vercel.app/products/bsnl-voice">
     <img src="https://img.shields.io/badge/Website-BSNL%20Voice%20Page-111111?style=for-the-badge" alt="BSNL Voice Website" />
-  </a>
-  <a href="https://github.com/ElvanParthasarathy/bsnl-voice/releases/latest">
-    <img src="https://img.shields.io/badge/Release-v1.1.6%20Stable-0072DE?style=for-the-badge" alt="Latest Release" />
   </a>
   <a href="https://github.com/ElvanParthasarathy/iraps-sip">
     <img src="https://img.shields.io/badge/Engine-iraps--sip%20v1.0.0-222222?style=for-the-badge" alt="iraps-sip Engine" />
@@ -33,7 +30,7 @@
 
 Download the latest public APK directly:
 
-- **[BSNLVoice-public-v1.1.6.apk](https://github.com/ElvanParthasarathy/bsnl-voice/releases/download/v1.1.6/BSNLVoice-public-v1.1.6.apk)** — Android 8.0+ (`minSdk 26`, `targetSdk 36`)
+- **[Download the latest `BSNLVoice-public-*.apk`](https://github.com/ElvanParthasarathy/bsnl-voice/releases/latest)** — Android 8.0+ (`minSdk 26`, `targetSdk 36`) *(always points automatically to the newest release)*
 - **Zero sign-in required.** All SIP credentials and call recordings stay locally on your device, encrypted with Android Keystore (`AES-256-GCM`).
 - Built-in **Stable** GitHub update checker keeps you up to date via **About → About app → Software Update**.
 
@@ -145,7 +142,7 @@ Fiber Line
 
 ### Step 4 — Enable BSNL Voice on Your Phone
 
-1. Install **[BSNLVoice-public-v1.1.6.apk](https://github.com/ElvanParthasarathy/bsnl-voice/releases/download/v1.1.6/BSNLVoice-public-v1.1.6.apk)**.
+1. Install the latest **[`BSNLVoice-public-*.apk`](https://github.com/ElvanParthasarathy/bsnl-voice/releases/latest)**.
 2. Choose your language (**Device language**, **Tamil**, or **English**) and tap **Get Started**.
 3. Open **SIP Account** and enter **SIP server & port**, **Username**, and **Password**.
 4. Tap **Status & Calling → Calling account** and enable **BSNL Voice** inside Android's Calling accounts screen.
