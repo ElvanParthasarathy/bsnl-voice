@@ -1,5 +1,9 @@
 package com.iraparthasarathy.telecomplugin
 
+import com.iraparthasarathy.telecomplugin.localization.K
+import com.iraparthasarathy.telecomplugin.localization.tr
+import com.iraparthasarathy.telecomplugin.localization.AppLang
+import com.iraparthasarathy.telecomplugin.localization.AppLangStore
 import android.content.Context
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -161,34 +165,36 @@ fun searchEntries(entries: List<FloatingSearchEntry>, query: String): List<Float
 /** Recent searches persisted locally on the phone only (exact Udukkai RecentSettingSearches). */
 object RecentSettingSearches {
     private const val PREFS = "ira_telecom_plugin_prefs"
-    private const val KEY = "settings_recent_searches"
     private const val MAX = 8
 
-    fun all(context: Context): List<String> =
+    private fun key(scope: String): String =
+        if (scope == "settings") "settings_recent_searches" else "recent_searches_$scope"
+
+    fun all(context: Context, scope: String = "settings"): List<String> =
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(KEY, "")
+            .getString(key(scope), "")
             .orEmpty()
             .split('\n')
             .filter { it.isNotBlank() }
 
-    fun add(context: Context, query: String) {
+    fun add(context: Context, query: String, scope: String = "settings") {
         val q = query.trim()
         if (q.isEmpty()) return
-        save(context, listOf(q) + all(context).filterNot { it.equals(q, ignoreCase = true) })
+        save(context, scope, listOf(q) + all(context, scope).filterNot { it.equals(q, ignoreCase = true) })
     }
 
-    fun remove(context: Context, query: String): List<String> {
-        val updated = all(context).filterNot { it == query }
-        save(context, updated)
+    fun remove(context: Context, query: String, scope: String = "settings"): List<String> {
+        val updated = all(context, scope).filterNot { it == query }
+        save(context, scope, updated)
         return updated
     }
 
-    fun clear(context: Context) = save(context, emptyList())
+    fun clear(context: Context, scope: String = "settings") = save(context, scope, emptyList())
 
-    private fun save(context: Context, list: List<String>) {
+    private fun save(context: Context, scope: String, list: List<String>) {
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
-            .putString(KEY, list.take(MAX).joinToString("\n"))
+            .putString(key(scope), list.take(MAX).joinToString("\n"))
             .apply()
     }
 }
@@ -218,6 +224,7 @@ fun FloatingSearchPill(
     colors: ShellColors,
     onVoice: ((String) -> Unit)? = null,
     hidden: Boolean = false,
+    placeholder: String? = null,
     onClick: () -> Unit
 ) {
     val ff = LocalAppFontFamily.current
@@ -256,7 +263,7 @@ fun FloatingSearchPill(
             )
             Spacer(Modifier.width(10.dp))
             Text(
-                text = S.searchWord,
+                text = placeholder ?: K.searchWord.tr(),
                 style = TextStyle(
                     fontFamily = ff,
                     fontSize = 15.5.sp,
@@ -296,21 +303,25 @@ fun FloatingSearchOverlay(
     colors: ShellColors,
     onClose: () -> Unit,
     initialQuery: String = "",
+    recentScope: String = "settings",
+    placeholder: String? = null,
+    emptyHint: String? = null,
+    noResultsText: String? = null,
     onActive: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val ctx = LocalContext.current
-    var recents by remember { mutableStateOf(RecentSettingSearches.all(ctx)) }
+    var recents by remember(recentScope) { mutableStateOf(RecentSettingSearches.all(ctx, recentScope)) }
     val progress = remember { Animatable(0f) }
     var query by remember { mutableStateOf("") }
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val openNow by rememberUpdatedState(open)
 
-    LaunchedEffect(open) {
+    LaunchedEffect(open, recentScope) {
         if (open) {
             query = initialQuery
-            recents = RecentSettingSearches.all(ctx)
+            recents = RecentSettingSearches.all(ctx, recentScope)
         } else {
             focusManager.clearFocus()
         }
@@ -363,15 +374,17 @@ fun FloatingSearchOverlay(
                 onRecents = { recents = it },
                 results = found,
                 colors = colors,
+                emptyHint = emptyHint,
+                noResultsText = noResultsText,
                 onOpenEntry = { entry ->
-                    RecentSettingSearches.add(ctx, query)
+                    RecentSettingSearches.add(ctx, query, recentScope)
                     focusManager.clearFocus()
                     onClose()
                     entry.action()
                 },
                 onClose = onClose,
-                clearRecents = { RecentSettingSearches.clear(ctx) },
-                removeRecent = { RecentSettingSearches.remove(ctx, it) },
+                clearRecents = { RecentSettingSearches.clear(ctx, recentScope) },
+                removeRecent = { RecentSettingSearches.remove(ctx, it, recentScope) },
                 sideways = landscape,
                 paneStart = fieldPane
             )
@@ -418,10 +431,11 @@ fun FloatingSearchOverlay(
             query = query,
             onQuery = { query = it },
             onSearch = {
-                RecentSettingSearches.add(ctx, query)
+                RecentSettingSearches.add(ctx, query, recentScope)
                 keyboard?.hide()
                 focusManager.clearFocus()
             },
+            placeholder = placeholder,
             closedWidth = closedWidth,
             openWidth = openWidth,
             progress = { progress.value },
@@ -439,6 +453,7 @@ private fun BoxScope.SearchFieldRow(
     query: String,
     onQuery: (String) -> Unit,
     onSearch: () -> Unit,
+    placeholder: String? = null,
     closedWidth: Dp,
     openWidth: Dp,
     progress: () -> Float,
@@ -465,6 +480,7 @@ private fun BoxScope.SearchFieldRow(
                 query = query,
                 onQuery = onQuery,
                 onSearch = onSearch,
+                placeholder = placeholder,
                 height = PILL_OPEN_HEIGHT,
                 onEscape = onClose,
                 modifier = Modifier
@@ -498,6 +514,7 @@ private fun FloatingSearchField(
     query: String,
     onQuery: (String) -> Unit,
     onSearch: () -> Unit,
+    placeholder: String? = null,
     height: Dp,
     modifier: Modifier,
     onEscape: (() -> Unit)? = null
@@ -536,7 +553,7 @@ private fun FloatingSearchField(
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (query.isEmpty()) {
                 Text(
-                    text = S.searchWord,
+                    text = placeholder ?: K.searchWord.tr(),
                     style = TextStyle(
                         fontFamily = ff,
                         fontSize = 15.5.sp,
@@ -593,6 +610,8 @@ private fun FloatingSearchPage(
     onRecents: (List<String>) -> Unit,
     results: List<FloatingSearchEntry>,
     colors: ShellColors,
+    emptyHint: String? = null,
+    noResultsText: String? = null,
     onOpenEntry: (FloatingSearchEntry) -> Unit,
     onClose: () -> Unit,
     clearRecents: () -> Unit,
@@ -610,7 +629,7 @@ private fun FloatingSearchPage(
     ) {
         ElvanShell(
             scrollState = scrollState,
-            title = S.searchWord,
+            title = K.searchWord.tr(),
             showNavbar = false,
             onBack = onClose,
             collapsedOnly = sideways,
@@ -670,13 +689,13 @@ private fun FloatingSearchPage(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = S.recentSearches,
+                                    text = K.recentSearches.tr(),
                                     modifier = Modifier.weight(1f),
                                     style = TextStyle(fontFamily = ff, fontSize = 14.sp, fontWeight = FontWeight.Medium),
                                     color = colors.textPrimary.copy(alpha = 0.6f)
                                 )
                                 Text(
-                                    text = S.clearAll,
+                                    text = K.clearAll.tr(),
                                     style = TextStyle(fontFamily = ff, fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
                                     color = colors.textPrimary,
                                     modifier = Modifier
@@ -730,7 +749,7 @@ private fun FloatingSearchPage(
 
                     query.isBlank() || results.isEmpty() -> item(key = "message") {
                         Text(
-                            text = if (query.isBlank()) S.searchSettingsHint else S.noSearchResults,
+                            text = if (query.isBlank()) (emptyHint ?: K.searchSettingsHint.tr()) else (noResultsText ?: K.noSearchResults.tr()),
                             style = TextStyle(fontFamily = ff, fontSize = 15.sp, textAlign = TextAlign.Center),
                             color = colors.textPrimary.copy(alpha = 0.5f),
                             modifier = Modifier

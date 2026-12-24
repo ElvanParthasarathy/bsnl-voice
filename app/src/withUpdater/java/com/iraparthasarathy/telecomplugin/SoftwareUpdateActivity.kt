@@ -1,5 +1,9 @@
 package com.iraparthasarathy.telecomplugin
 
+import com.iraparthasarathy.telecomplugin.localization.K
+import com.iraparthasarathy.telecomplugin.localization.tr
+import com.iraparthasarathy.telecomplugin.localization.trStatic
+import com.iraparthasarathy.telecomplugin.localization.AppLangStore
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -71,22 +75,22 @@ class SoftwareUpdateActivity : BaseElvanSubActivity() {
 
         val lastCheckedText = remember(AppUpdate.lastCheckedMs, AppLangStore.current) {
             if (AppUpdate.lastCheckedMs <= 0L) {
-                S.updateNeverChecked
+                K.updateNeverChecked.trStatic()
             } else {
                 val fmt = SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault())
-                "${S.updateLastChecked}: ${fmt.format(Date(AppUpdate.lastCheckedMs))}"
+                "${K.updateLastChecked.trStatic()}: ${fmt.format(Date(AppUpdate.lastCheckedMs))}"
             }
         }
 
         val statusTitle = when {
-            available != null -> S.updateAvailableTitle(available.version)
-            checking -> S.updateChecking
-            err != null -> S.updateCheckFailedTitle
-            else -> S.updateUpToDateTitle
+            available != null -> K.updateAvailableTitle.tr(available.version)
+            checking -> K.updateChecking.tr()
+            err != null -> K.updateCheckFailedTitle.tr()
+            else -> K.updateUpToDateTitle.tr()
         }
 
         val statusSub = when {
-            available != null -> S.updateBannerMsg
+            available != null -> K.updateBannerMsg.tr()
             checking -> AppUpdate.repoSlug
             err != null -> err
             else -> "v${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE}) • $lastCheckedText"
@@ -94,7 +98,7 @@ class SoftwareUpdateActivity : BaseElvanSubActivity() {
 
         ElvanShell(
             scrollState = scrollState,
-            title = S.softwareUpdateTitle,
+            title = K.softwareUpdateTitle.tr(),
             showNavbar = false,
             onBack = onBack
         ) {
@@ -177,9 +181,9 @@ class SoftwareUpdateActivity : BaseElvanSubActivity() {
                             Spacer(Modifier.height(6.dp))
 
                             val primaryLabel = when {
-                                available != null -> S.updateNowBtn
-                                checking -> S.updateChecking
-                                else -> S.updateCheckNow
+                                available != null -> K.updateNowBtn.tr()
+                                checking -> K.updateChecking.tr()
+                                else -> K.updateCheckNow.tr()
                             }
                             val btnBg = if (available != null) Color(0xFF0072DE) else if (colors.isDark) Color.White else Color(0xFF1D1D1F)
                             val btnText = if (available != null) Color.White else if (colors.isDark) Color.Black else Color.White
@@ -215,11 +219,11 @@ class SoftwareUpdateActivity : BaseElvanSubActivity() {
                 }
 
                 item(key = "update_options") {
-                    ElvanSettingsSection(title = S.updateOptionsTitle, colors = colors) {
+                    ElvanSettingsSection(title = K.updateOptionsTitle.tr(), colors = colors) {
                         ElvanSettingsRow(
                             icon = MaterialSymbols.Rounded.Download,
-                            title = S.updateWifiAuto,
-                            description = S.updateWifiAutoDesc,
+                            title = K.updateWifiAuto.tr(),
+                            description = K.updateWifiAutoDesc.tr(),
                             customTrailing = {
                                 ElvanSettingsSwitch(
                                     checked = AppUpdate.wifiAutoDownload,
@@ -233,7 +237,7 @@ class SoftwareUpdateActivity : BaseElvanSubActivity() {
                         ElvanSettingsDivider(colors = colors)
                         ElvanSettingsRow(
                             icon = MaterialSymbols.Rounded.Code,
-                            title = S.updateOpenGitHub,
+                            title = K.updateOpenGitHub.tr(),
                             description = AppUpdate.repoSlug,
                             onClick = { uriHandler.openUri(AppUpdate.releasesPageUrl) },
                             colors = colors
@@ -242,12 +246,12 @@ class SoftwareUpdateActivity : BaseElvanSubActivity() {
                 }
 
                 item(key = "update_details") {
-                    ElvanSettingsSection(title = S.appDetails, colors = colors) {
-                        StaticInfoRow(MaterialSymbols.Rounded.Info, S.version, BuildConfig.VERSION_NAME, colors)
+                    ElvanSettingsSection(title = K.appDetails.tr(), colors = colors) {
+                        StaticInfoRow(MaterialSymbols.Rounded.Info, K.version.tr(), BuildConfig.VERSION_NAME, colors)
                         ElvanSettingsDivider(colors = colors)
-                        StaticInfoRow(MaterialSymbols.Rounded.Code, S.buildNumber, BuildConfig.VERSION_CODE.toString(), colors)
+                        StaticInfoRow(MaterialSymbols.Rounded.Code, K.buildNumber.tr(), BuildConfig.VERSION_CODE.toString(), colors)
                         ElvanSettingsDivider(colors = colors)
-                        StaticInfoRow(MaterialSymbols.Rounded.Sync, S.appSource, S.distLabel, colors)
+                        StaticInfoRow(MaterialSymbols.Rounded.Sync, K.appSource.tr(), AppLangStore.distLabel(), colors)
                     }
                 }
             }

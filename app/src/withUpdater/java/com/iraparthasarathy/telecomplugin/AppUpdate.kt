@@ -1,5 +1,7 @@
 package com.iraparthasarathy.telecomplugin
 
+import com.iraparthasarathy.telecomplugin.localization.K
+import com.iraparthasarathy.telecomplugin.localization.trStatic
 import android.app.Activity
 import android.app.Application
 import android.app.NotificationChannel
@@ -309,8 +311,8 @@ object AppUpdate {
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_bsnl_sip)
             .setColor(0xFF0EBB4D.toInt())
-            .setContentTitle("${S.appName} v${BuildConfig.VERSION_NAME}")
-            .setContentText(S.updateInstalledToast)
+            .setContentTitle("${K.appName.trStatic()} v${BuildConfig.VERSION_NAME}")
+            .setContentText(K.updateInstalledToast.trStatic())
             .setContentIntent(PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE))
             .setAutoCancel(true)
             .setSilent(true)

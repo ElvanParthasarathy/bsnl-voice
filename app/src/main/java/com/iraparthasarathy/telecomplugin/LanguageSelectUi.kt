@@ -1,5 +1,8 @@
 package com.iraparthasarathy.telecomplugin
 
+import com.iraparthasarathy.telecomplugin.localization.K
+import com.iraparthasarathy.telecomplugin.localization.trWithLang
+import com.iraparthasarathy.telecomplugin.localization.AppLang
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -69,9 +72,9 @@ fun LanguageSelectScreen(
     var selected by remember { mutableStateOf(initialLang) }
     val preview = selected.resolve()
     val choices = listOf(
-        LangChoice(AppLang.SYSTEM, S.deviceLanguage(preview), S.deviceLanguageDesc(preview)),
-        LangChoice(AppLang.TAMIL, "தமிழ்", S.langTamilDesc(preview)),
-        LangChoice(AppLang.ENGLISH, "English", S.langEnglishDesc(preview))
+        LangChoice(AppLang.SYSTEM, K.deviceLanguage.trWithLang(preview), K.deviceLanguageDescAuto.trWithLang(preview, if (AppLang.fromDeviceLocale() == AppLang.TAMIL) "தமிழ்" else "English")),
+        LangChoice(AppLang.TAMIL, "தமிழ்", K.langTamilDesc.trWithLang(preview)),
+        LangChoice(AppLang.ENGLISH, "English", K.langEnglishDesc.trWithLang(preview))
     )
 
     Box(
@@ -113,7 +116,7 @@ fun LanguageSelectScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = S.languageTitle(selected),
+                            text = K.languageTitle.trWithLang(selected),
                             modifier = Modifier.padding(horizontal = 8.dp),
                             style = TextStyle(
                                 fontFamily = ElvanSansFontFamily,
@@ -126,7 +129,7 @@ fun LanguageSelectScreen(
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            text = S.languageSubtitle(selected),
+                            text = K.languageSubtitle.trWithLang(selected),
                             modifier = Modifier.padding(horizontal = 16.dp),
                             style = TextStyle(
                                 fontFamily = ElvanSansFontFamily,
@@ -242,7 +245,7 @@ fun LanguageSelectScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = S.continueText(selected),
+                    text = K.continueText.trWithLang(selected),
                     style = TextStyle(
                         fontFamily = ElvanSansFontFamily,
                         fontSize = 16.sp,

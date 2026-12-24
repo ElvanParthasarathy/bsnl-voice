@@ -1,5 +1,7 @@
 package com.iraparthasarathy.telecomplugin
 
+import com.iraparthasarathy.telecomplugin.localization.AppLangStore
+import com.iraparthasarathy.telecomplugin.localization.ProvideAppLanguage
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -59,12 +61,13 @@ class MainActivity : ComponentActivity() {
             androidx.compose.runtime.LaunchedEffect(headerExpanded) {
                 AppLangStore.persistHeaderExpanded(applicationContext, headerExpanded)
             }
-            CompositionLocalProvider(
-                LocalShellColors provides colors,
-                LocalAppFontFamily provides ElvanSansFontFamily,
-                LocalNavilText provides { nt -> S.navilText(nt) }
-            ) {
-                BsnlPluginApp(
+            ProvideAppLanguage {
+                CompositionLocalProvider(
+                    LocalShellColors provides colors,
+                    LocalAppFontFamily provides ElvanSansFontFamily,
+                    LocalNavilText provides { nt -> AppLangStore.navilText(nt) }
+                ) {
+                    BsnlPluginApp(
                     snapshot = snapshotState,
                     engineEnabled = engineEnabledState,
                     config = configState,
@@ -94,6 +97,7 @@ class MainActivity : ComponentActivity() {
                         pullState()
                     }
                 )
+                }
             }
         }
     }

@@ -1,5 +1,7 @@
 package com.iraparthasarathy.telecomplugin
 
+import com.iraparthasarathy.telecomplugin.localization.K
+import com.iraparthasarathy.telecomplugin.localization.tr
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -228,7 +230,7 @@ fun WelcomeScreen(
             ) {
                 Icon(
                     imageVector = ComposeSymbols.RoundedFilled.Dialer_sip,
-                    contentDescription = S.appName,
+                    contentDescription = K.appName.tr(),
                     tint = Color.White,
                     modifier = Modifier
                         .size(58.dp)
@@ -253,7 +255,7 @@ fun WelcomeScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = S.welcomeTitle,
+                    text = K.welcomeTitle.tr(),
                     modifier = Modifier.padding(horizontal = 8.dp),
                     style = TextStyle(
                         fontFamily = ElvanSansFontFamily,
@@ -266,7 +268,7 @@ fun WelcomeScreen(
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = S.welcomeSubtitle,
+                    text = K.welcomeSubtitle.tr(),
                     modifier = Modifier.padding(horizontal = 16.dp),
                     style = TextStyle(
                         fontFamily = ElvanSansFontFamily,
@@ -284,7 +286,7 @@ fun WelcomeScreen(
         WelcomeStep(delayIndex = 2, modifier = Modifier.fillMaxWidth()) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = S.tapGetStarted,
+                    text = K.tapGetStarted.tr(),
                     style = TextStyle(
                         fontFamily = ElvanSansFontFamily,
                         fontSize = 11.sp,
@@ -308,7 +310,7 @@ fun WelcomeScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = S.getStartedBtn,
+                        text = K.getStartedBtn.tr(),
                         style = TextStyle(
                             fontFamily = ElvanSansFontFamily,
                             fontSize = 16.sp,

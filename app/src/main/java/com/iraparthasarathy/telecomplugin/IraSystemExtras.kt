@@ -1,5 +1,7 @@
 package com.iraparthasarathy.telecomplugin
 
+import com.iraparthasarathy.telecomplugin.localization.K
+import com.iraparthasarathy.telecomplugin.localization.trStatic
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -39,10 +41,10 @@ class IraQuickTileService : TileService() {
         val enabled = IraPluginHost.engineEnabled
         val snap = IraPluginHost.latestSnapshot
         tile.state = if (enabled) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        tile.label = S.appName
+        tile.label = K.appName.trStatic()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             tile.subtitle = when {
-                !enabled -> S.off
+                !enabled -> K.off.trStatic()
                 snap.regState == IraRegState.REGISTERED -> "200 OK"
                 else -> snap.regMessage
             }
@@ -96,15 +98,15 @@ object IraHandoffNotifier {
     private const val NOTIF_ID = 9003
 
     fun show(context: Context, otherDeviceName: String) {
-        post(context, S.handoffNotificationText(otherDeviceName))
+        post(context, K.handoffNotificationText.trStatic(otherDeviceName))
     }
 
     fun showRemoteEnabled(context: Context, byName: String) {
-        post(context, S.remoteEnabledNotificationText(byName))
+        post(context, K.remoteEnabledNotificationText.trStatic(byName))
     }
 
     fun showTurnedOff(context: Context, byName: String) {
-        post(context, S.remoteTurnedOffNotificationText(byName))
+        post(context, K.remoteTurnedOffNotificationText.trStatic(byName))
     }
 
     private fun post(context: Context, text: String) {
@@ -125,7 +127,7 @@ object IraHandoffNotifier {
             val n = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_bsnl_sip)
                 .setColor(0xFF0EBB4D.toInt())
-                .setContentTitle(S.appName)
+                .setContentTitle(K.appName.trStatic())
                 .setContentText(text)
                 .setContentIntent(openPi)
                 .setAutoCancel(true)

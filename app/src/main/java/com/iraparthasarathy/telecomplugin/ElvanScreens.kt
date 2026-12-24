@@ -1,5 +1,11 @@
 package com.iraparthasarathy.telecomplugin
 
+import com.iraparthasarathy.telecomplugin.localization.K
+import com.iraparthasarathy.telecomplugin.localization.tr
+import com.iraparthasarathy.telecomplugin.localization.trStatic
+import com.iraparthasarathy.telecomplugin.localization.trWithLang
+import com.iraparthasarathy.telecomplugin.localization.AppLang
+import com.iraparthasarathy.telecomplugin.localization.AppLangStore
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -171,7 +177,7 @@ fun BsnlPluginApp(
     val searchEntries = remember(AppLangStore.current, AppLangStore.themeMode) {
         listOf(
             FloatingSearchEntry("பதிவு நிலை", "Registration", "நிலை மற்றும் அழைப்பு", "Status & Calling", MaterialSymbols.Rounded.CheckCircle, listOf("register", "status", "200", "wifi", "sip")) {
-                if (engineEnabled) IraPluginHost.engine.register("search-tap") else showDiagSheet = true
+                if (engineEnabled) IraPluginHost.engine.register("search-tap") else ctx.startActivity(Intent(ctx, TestLineActivity::class.java))
             },
             FloatingSearchEntry("அழைப்புக் கணக்கு", "Calling account", "நிலை மற்றும் அழைப்பு", "Status & Calling", MaterialSymbols.Rounded.Call, listOf("calling account", "sim", "dialer", "enable", "phoneaccount")) {
                 onOpenCallingAccounts()
@@ -189,7 +195,7 @@ fun BsnlPluginApp(
                 ctx.startActivity(Intent(ctx, AudioCallingActivity::class.java))
             },
             FloatingSearchEntry("Test line", "Test line", "கருவிகள்", "Tools", MaterialSymbols.Rounded.CheckCircle, listOf("test", "diagnostic", "rtt", "check", "log", "logs")) {
-                showDiagSheet = true
+                ctx.startActivity(Intent(ctx, TestLineActivity::class.java))
             },
             FloatingSearchEntry("தோற்றம்", "Display", "மேலும்", "More", MaterialSymbols.Rounded.LightMode, listOf("display", "theme", "light", "dark", "mode", "system", "appearance", "தோற்றம்")) {
                 ctx.startActivity(Intent(ctx, DisplayActivity::class.java))
@@ -355,13 +361,13 @@ fun BsnlPluginApp(
                                 modifier = Modifier.size(40.dp)
                             )
                             Text(
-                                text = S.restoreErrorTitle,
+                                text = K.restoreErrorTitle.tr(),
                                 style = TextStyle(fontFamily = ff, fontSize = 20.sp, fontWeight = FontWeight.Bold),
                                 color = colors.textPrimary,
                                 textAlign = TextAlign.Center
                             )
                             Text(
-                                text = S.restoreErrorMsg,
+                                text = K.restoreErrorMsg.tr(),
                                 style = TextStyle(fontFamily = ff, fontSize = 13.5.sp, lineHeight = 19.sp),
                                 color = colors.textSecondary,
                                 textAlign = TextAlign.Center
@@ -379,7 +385,7 @@ fun BsnlPluginApp(
                                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0072DE))
                             ) {
                                 Text(
-                                    text = S.retrySync,
+                                    text = K.retrySync.tr(),
                                     style = TextStyle(fontFamily = ff, fontSize = 15.sp, fontWeight = FontWeight.Bold),
                                     color = Color.White
                                 )
@@ -389,7 +395,7 @@ fun BsnlPluginApp(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    text = S.continueManually,
+                                    text = K.continueManually.tr(),
                                     style = TextStyle(fontFamily = ff, fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
                                     color = colors.textPrimary
                                 )
@@ -399,7 +405,7 @@ fun BsnlPluginApp(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    text = S.signOut,
+                                    text = K.signOut.tr(),
                                     style = TextStyle(fontFamily = ff, fontSize = 14.sp, fontWeight = FontWeight.Medium),
                                     color = colors.danger
                                 )
@@ -425,7 +431,7 @@ fun BsnlPluginApp(
                 if (wantOn) onToggleMaster(true) else showConfirmOff = true
             },
             onManualRegister = {
-                if (engineEnabled) IraPluginHost.engine.register("manual-tap") else showLogsSheet = true
+                if (engineEnabled) IraPluginHost.engine.register("manual-tap") else ctx.startActivity(Intent(ctx, TestLineActivity::class.java))
             },
             onOpenCallingAccounts = onOpenCallingAccounts,
             onOpenServer = { showServerSheet = true },
@@ -433,15 +439,15 @@ fun BsnlPluginApp(
             onOpenPassword = { showPassSheet = true },
             onReregister = {
                 onReregister()
-                ElvanSnackbar.show(S.reregisterToast)
+                ElvanSnackbar.show(K.reregisterToast.trStatic())
             },
             onSaveConfig = { onSaveConfig(it, false) },
             onOpenRecording = { ctx.startActivity(Intent(ctx, CallRecordingActivity::class.java)) },
             onOpenAudioCalling = { ctx.startActivity(Intent(ctx, AudioCallingActivity::class.java)) },
-            onOpenDiagnostics = { showDiagSheet = true },
+            onOpenDiagnostics = { ctx.startActivity(Intent(ctx, TestLineActivity::class.java)) },
             onOpenBackup = { showBackupSheet = true },
             onOpenDialer = onOpenDialer,
-            onOpenLogs = { showLogsSheet = true },
+            onOpenLogs = { ctx.startActivity(Intent(ctx, TestLineActivity::class.java)) },
             onOpenLanguage = { ctx.startActivity(Intent(ctx, LanguageActivity::class.java)) },
             onOpenDisplay = { ctx.startActivity(Intent(ctx, DisplayActivity::class.java)) },
             onOpenAbout = { ctx.startActivity(Intent(ctx, AboutHubActivity::class.java)) },
@@ -478,10 +484,10 @@ fun BsnlPluginApp(
 
     ElvanConfirmSheet(
         visible = showConfirmOff,
-        title = S.confirmMasterOffTitle,
-        message = S.confirmMasterOffMsg,
-        confirmLabel = S.yes,
-        cancelLabel = S.cancel,
+        title = K.confirmMasterOffTitle.tr(),
+        message = K.confirmMasterOffMsg.tr(),
+        confirmLabel = K.yes.tr(),
+        cancelLabel = K.cancel.tr(),
         destructive = true,
         onConfirm = {
             showConfirmOff = false
@@ -493,10 +499,10 @@ fun BsnlPluginApp(
 
     ElvanConfirmSheet(
         visible = BuildConfig.HAS_FIREBASE && showSignOutConfirm,
-        title = S.signOutConfirmTitle,
-        message = S.signOutConfirmMsg,
-        confirmLabel = S.signOut,
-        cancelLabel = S.cancel,
+        title = K.signOutConfirmTitle.tr(),
+        message = K.signOutConfirmMsg.tr(),
+        confirmLabel = K.signOut.tr(),
+        cancelLabel = K.cancel.tr(),
         destructive = true,
         onConfirm = {
             showSignOutConfirm = false
@@ -510,9 +516,9 @@ fun BsnlPluginApp(
         var urlDraft by remember(IraAuthManager.rtdbUrl) { mutableStateOf(IraAuthManager.rtdbUrl) }
         ElvanActionCard(
             visible = true,
-            title = S.rtdbUrlTitle,
-            cancelText = S.cancel,
-            confirmText = S.save,
+            title = K.rtdbUrlTitle.tr(),
+            cancelText = K.cancel.tr(),
+            confirmText = K.save.tr(),
             onDismissRequest = { showRtdbUrlSheet = false },
             onConfirm = {
                 IraAuthManager.updateRtdbUrl(urlDraft)
@@ -520,7 +526,7 @@ fun BsnlPluginApp(
             },
             colors = colors
         ) {
-            NavilField(value = urlDraft, onValueChange = { urlDraft = it }, placeholder = S.rtdbUrlHint, colors = colors)
+            NavilField(value = urlDraft, onValueChange = { urlDraft = it }, placeholder = K.rtdbUrlHint.tr(), colors = colors)
         }
     }
 
@@ -529,9 +535,9 @@ fun BsnlPluginApp(
         var port by remember(config.port) { mutableStateOf(config.port.toString()) }
         ElvanActionCard(
             visible = true,
-            title = S.serverAndPort,
-            cancelText = S.cancel,
-            confirmText = S.save,
+            title = K.serverAndPort.tr(),
+            cancelText = K.cancel.tr(),
+            confirmText = K.save.tr(),
             onDismissRequest = { showServerSheet = false },
             onConfirm = {
                 val s = srv.trim()
@@ -544,12 +550,12 @@ fun BsnlPluginApp(
             },
             colors = colors
         ) {
-            NavilField(value = srv, onValueChange = { srv = it }, placeholder = S.serverHint, colors = colors)
+            NavilField(value = srv, onValueChange = { srv = it }, placeholder = K.serverHint.tr(), colors = colors)
             Spacer(Modifier.height(10.dp))
             NavilField(
                 value = port,
                 onValueChange = { port = it.filter(Char::isDigit) },
-                placeholder = S.portHint,
+                placeholder = K.portHint.tr(),
                 keyboardType = KeyboardType.Number,
                 colors = colors
             )
@@ -560,9 +566,9 @@ fun BsnlPluginApp(
         var user by remember(config.username) { mutableStateOf(config.username) }
         ElvanActionCard(
             visible = true,
-            title = S.username,
-            cancelText = S.cancel,
-            confirmText = S.save,
+            title = K.username.tr(),
+            cancelText = K.cancel.tr(),
+            confirmText = K.save.tr(),
             onDismissRequest = { showUserSheet = false },
             onConfirm = {
                 val u = user.trim()
@@ -571,7 +577,7 @@ fun BsnlPluginApp(
             },
             colors = colors
         ) {
-            NavilField(value = user, onValueChange = { user = it }, placeholder = S.username, colors = colors)
+            NavilField(value = user, onValueChange = { user = it }, placeholder = K.username.tr(), colors = colors)
         }
     }
 
@@ -580,9 +586,9 @@ fun BsnlPluginApp(
         var visible by remember { mutableStateOf(false) }
         ElvanActionCard(
             visible = true,
-            title = S.password,
-            cancelText = S.cancel,
-            confirmText = S.save,
+            title = K.password.tr(),
+            cancelText = K.cancel.tr(),
+            confirmText = K.save.tr(),
             onDismissRequest = { showPassSheet = false },
             onConfirm = {
                 onSaveConfig(config.copy(password = pass), true)
@@ -593,7 +599,7 @@ fun BsnlPluginApp(
             NavilField(
                 value = pass,
                 onValueChange = { pass = it },
-                placeholder = S.password,
+                placeholder = K.password.tr(),
                 isPassword = !visible,
                 trailing = {
                     IconButton(onClick = { visible = !visible }, modifier = Modifier.size(32.dp)) {
@@ -611,23 +617,23 @@ fun BsnlPluginApp(
     }
 
     if (showLogsSheet) {
-        val text = logsText.ifBlank { S.noLogs }
+        val text = logsText.ifBlank { K.noLogs.tr() }
         ElvanActionCard(
             visible = true,
-            title = S.liveLogs,
-            cancelText = S.close,
-            confirmText = S.copy,
-            tertiaryText = S.clear,
+            title = K.liveLogs.tr(),
+            cancelText = K.close.tr(),
+            confirmText = K.copy.tr(),
+            tertiaryText = K.clear.tr(),
             tertiaryColor = colors.danger,
             onTertiary = {
                 onClearLogs()
-                ElvanSnackbar.show(S.clear)
+                ElvanSnackbar.show(K.clear.trStatic())
             },
             onDismissRequest = { showLogsSheet = false },
             onConfirm = {
                 val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 cm.setPrimaryClip(ClipData.newPlainText("IraSIP Logs", text))
-                ElvanSnackbar.show(S.logsCopied)
+                ElvanSnackbar.show(K.logsCopied.trStatic())
             },
             colors = colors
         ) {
@@ -665,10 +671,10 @@ fun BsnlPluginApp(
         )
         ElvanActionCard(
             visible = true,
-            title = S.testLine,
-            cancelText = S.close,
+            title = K.testLine.tr(),
+            cancelText = K.close.tr(),
             confirmText = "Refresh",
-            tertiaryText = S.viewLogs,
+            tertiaryText = K.viewLogs.tr(),
             onTertiary = {
                 showDiagSheet = false
                 showLogsSheet = true
@@ -677,7 +683,7 @@ fun BsnlPluginApp(
             onConfirm = {
                 onReregister()
                 showDiagSheet = false
-                ElvanSnackbar.show(S.reregisterToast)
+                ElvanSnackbar.show(K.reregisterToast.trStatic())
             },
             colors = colors
         ) {
@@ -699,9 +705,9 @@ fun BsnlPluginApp(
         var code by remember { mutableStateOf("") }
         ElvanActionCard(
             visible = true,
-            title = S.backupRestore,
-            cancelText = S.cancel,
-            confirmText = if (modeExport) S.copy else S.save,
+            title = K.backupRestore.tr(),
+            cancelText = K.cancel.tr(),
+            confirmText = if (modeExport) K.copy.tr() else K.save.tr(),
             tertiaryText = if (modeExport) "Import" else "Export",
             onTertiary = { modeExport = !modeExport },
             onDismissRequest = { showBackupSheet = false },
@@ -711,28 +717,28 @@ fun BsnlPluginApp(
                         val enc = com.iraparthasarathy.sip.IraSecretBox.exportBackup(config, pass)
                         val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         cm.setPrimaryClip(ClipData.newPlainText("BSNL Voice Backup", enc))
-                        ElvanSnackbar.show(S.backupCopied)
+                        ElvanSnackbar.show(K.backupCopied.trStatic())
                         showBackupSheet = false
                     } catch (_: Exception) {
-                        ElvanSnackbar.show(S.passphraseHint)
+                        ElvanSnackbar.show(K.passphraseHint.trStatic())
                     }
                 } else {
                     try {
                         val restored = com.iraparthasarathy.sip.IraSecretBox.importBackup(code, pass, config)
                         onSaveConfig(restored, true)
-                        ElvanSnackbar.show(S.backupRestored)
+                        ElvanSnackbar.show(K.backupRestored.trStatic())
                         showBackupSheet = false
                     } catch (_: Exception) {
-                        ElvanSnackbar.show(S.backupFailed)
+                        ElvanSnackbar.show(K.backupFailed.trStatic())
                     }
                 }
             },
             colors = colors
         ) {
-            NavilField(value = pass, onValueChange = { pass = it }, placeholder = S.passphraseHint, isPassword = true, colors = colors)
+            NavilField(value = pass, onValueChange = { pass = it }, placeholder = K.passphraseHint.tr(), isPassword = true, colors = colors)
             if (!modeExport) {
                 Spacer(Modifier.height(10.dp))
-                NavilField(value = code, onValueChange = { code = it }, placeholder = S.backupCodeHint, colors = colors)
+                NavilField(value = code, onValueChange = { code = it }, placeholder = K.backupCodeHint.tr(), colors = colors)
             }
         }
     }
@@ -782,8 +788,8 @@ private fun HomeScreen(
     val otherPhone = if (BuildConfig.HAS_FIREBASE) IraAuthManager.activeOtherDeviceName else null
     val regBadge = if (!engineEnabled) "OFF" else snapshot.regMessage
     val regSub = when {
-        !engineEnabled && !otherPhone.isNullOrBlank() -> S.activeOnOtherPhone(otherPhone)
-        !engineEnabled -> S.safeOtherPhone
+        !engineEnabled && !otherPhone.isNullOrBlank() -> K.activeOnOtherPhone.tr(otherPhone)
+        !engineEnabled -> K.safeOtherPhone.tr()
         else -> "${snapshot.wifiStatus}${if (snapshot.lastRegRttMs >= 0) " • ${snapshot.lastRegRttMs} ms" else ""}"
     }
 
@@ -793,7 +799,7 @@ private fun HomeScreen(
         val wipe = if (config.recordingAutoDeleteDays > 0) "${config.recordingAutoDeleteDays}d" else "∞"
         "$ch $fmt • $wipe"
     } else {
-        S.off
+        K.off.tr()
     }
 
     val updateBanner = if (BuildConfig.HAS_IN_APP_UPDATER) rememberAppUpdateBanner() else null
@@ -801,7 +807,7 @@ private fun HomeScreen(
 
     ElvanShell(
         scrollState = scrollState,
-        title = S.appName,
+        title = K.appName.tr(),
         banners = activeBanners,
         showNavbar = false,
         hasFloatingBar = true,
@@ -828,10 +834,10 @@ private fun HomeScreen(
                 Spacer(modifier = Modifier.height(LocalElvanTopSpacerHeight.current))
             }
 
-            // Master On/Off Hero Pill (slim single-line Samsung-style switch pill)
+            // Top Area: Pure On / Off hero pill ONLY (clean, matching Call recording)
             item(key = "master_pill") {
                 ElvanTogglePillCard(
-                    title = if (engineEnabled) S.on else S.off,
+                    title = if (engineEnabled) K.on.tr() else K.off.tr(),
                     trailing = {
                         ElvanSettingsSwitch(
                             checked = engineEnabled,
@@ -844,13 +850,13 @@ private fun HomeScreen(
                 )
             }
 
-            // Group 1: Status & Calling (active line check + calling account + diagnostics)
+            // Card 1: Status & Calling (dimmed when Off)
             item(key = "sec_status") {
                 DisabledSectionBox(enabled = engineEnabled) {
-                ElvanSettingsSection(title = S.secStatus, colors = colors) {
+                ElvanSettingsSection(title = K.secStatus.tr(), colors = colors) {
                     ElvanSettingsRow(
                         icon = MaterialSymbols.Rounded.CheckCircle,
-                        title = S.registration,
+                        title = K.registration.tr(),
                         description = regSub,
                         onClick = onManualRegister,
                         customTrailing = {
@@ -865,30 +871,22 @@ private fun HomeScreen(
                     ElvanSettingsDivider(colors = colors)
                     ElvanSettingsRow(
                         icon = MaterialSymbols.Rounded.Call,
-                        title = S.callingAccount,
-                        description = if (acctEnabled) S.acctEnabled else S.acctDisabled,
+                        title = K.callingAccount.tr(),
+                        description = if (acctEnabled) K.acctEnabled.tr() else K.acctDisabled.tr(),
                         onClick = onOpenCallingAccounts,
-                        colors = colors
-                    )
-                    ElvanSettingsDivider(colors = colors)
-                    ElvanSettingsRow(
-                        icon = MaterialSymbols.Rounded.CheckCircle,
-                        title = S.testLine,
-                        description = S.testLineDesc,
-                        onClick = onOpenDiagnostics,
                         colors = colors
                     )
                 }
                 }
             }
 
-            // Group 2: Calling Features
+            // Card 2: Calling Features (dimmed when Off)
             item(key = "sec_features") {
                 DisabledSectionBox(enabled = engineEnabled) {
-                ElvanSettingsSection(title = S.secFeatures, colors = colors) {
+                ElvanSettingsSection(title = K.secFeatures.tr(), colors = colors) {
                     ElvanSettingsRow(
                         icon = MaterialSymbols.Rounded.Mic,
-                        title = S.callRecording,
+                        title = K.callRecording.tr(),
                         description = recSub,
                         onClick = onOpenRecording,
                         colors = colors
@@ -896,8 +894,8 @@ private fun HomeScreen(
                     ElvanSettingsDivider(colors = colors)
                     ElvanSettingsRow(
                         icon = MaterialSymbols.Rounded.Sync,
-                        title = S.audioCalling,
-                        description = S.audioCallingDesc,
+                        title = K.audioCalling.tr(),
+                        description = K.audioCallingDesc.tr(),
                         onClick = onOpenAudioCalling,
                         colors = colors
                     )
@@ -905,35 +903,27 @@ private fun HomeScreen(
                 }
             }
 
-            // Group 3: Preferences (appearance & language)
-            item(key = "sec_preferences") {
-                ElvanSettingsSection(title = S.secPreferences, colors = colors) {
+            // Card 3: Tools (always enabled — Test line & live logs work even when Off)
+            item(key = "sec_tools") {
+                ElvanSettingsSection(title = K.secTools.tr(), colors = colors) {
                     ElvanSettingsRow(
-                        icon = MaterialSymbols.Rounded.LightMode,
-                        title = S.display,
-                        description = S.displayDesc,
-                        onClick = onOpenDisplay,
-                        colors = colors
-                    )
-                    ElvanSettingsDivider(colors = colors)
-                    ElvanSettingsRow(
-                        icon = MaterialSymbols.Rounded.Translate,
-                        title = S.languageTitle(AppLangStore.current),
-                        description = AppLangStore.current.nativeLabel,
-                        onClick = onOpenLanguage,
+                        icon = MaterialSymbols.Rounded.Tune,
+                        title = K.testLine.tr(),
+                        description = K.testLineDesc.tr(),
+                        onClick = onOpenDiagnostics,
                         colors = colors
                     )
                 }
             }
 
-            // Group 4: Accounts (unified Google-style SIP Account + Family devices + Google Account with photo)
+            // Card 4: Accounts (always enabled)
             item(key = "sec_accounts") {
                 val acctCtx = LocalContext.current
-                ElvanSettingsSection(title = S.secAccounts, colors = colors) {
+                ElvanSettingsSection(title = K.secAccounts.tr(), colors = colors) {
                     ElvanSettingsRow(
                         icon = MaterialSymbols.Rounded.Storage,
-                        title = S.sipAccountTitle,
-                        description = config.username.ifBlank { S.notSet },
+                        title = K.sipAccountTitle.tr(),
+                        description = config.username.ifBlank { K.notSet.tr() },
                         onClick = { acctCtx.startActivity(Intent(acctCtx, SipAccountActivity::class.java)) },
                         colors = colors
                     )
@@ -941,13 +931,13 @@ private fun HomeScreen(
                         ElvanSettingsDivider(colors = colors)
                         ElvanSettingsRow(
                             icon = MaterialSymbols.Rounded.Call,
-                            title = S.familyDevicesTitle,
-                            description = S.familyDevicesDesc,
+                            title = K.familyDevicesTitle.tr(),
+                            description = K.familyDevicesDesc.tr(),
                             onClick = { IraAuthManager.openFamilyDevices(acctCtx) },
                             colors = colors
                         )
                         ElvanSettingsDivider(colors = colors)
-                        val acctName = IraAuthManager.signedInDisplayName?.takeIf { it.isNotBlank() } ?: S.secCloudAccount
+                        val acctName = IraAuthManager.signedInDisplayName?.takeIf { it.isNotBlank() } ?: K.secCloudAccount.tr()
                         GoogleAccountRow(
                             photoUrl = IraAuthManager.signedInPhotoUrl,
                             title = acctName,
@@ -959,14 +949,90 @@ private fun HomeScreen(
                 }
             }
 
-            // Group 6: About (app info, Software Update, IraPs Ondru & Legal)
+            // Card 5: Preferences (exact Udukkai Display + Language pair)
+            item(key = "sec_preferences") {
+                ElvanSettingsSection(title = K.secPreferences.tr(), colors = colors) {
+                    ElvanSettingsRow(
+                        icon = MaterialSymbols.Rounded.LightMode,
+                        title = K.display.tr(),
+                        description = AppLangStore.displayThemeLabel(),
+                        onClick = onOpenDisplay,
+                        colors = colors
+                    )
+                    ElvanSettingsDivider(colors = colors)
+                    ElvanSettingsRow(
+                        icon = MaterialSymbols.Rounded.Translate,
+                        title = K.languageTitle.trWithLang(AppLangStore.current),
+                        description = AppLangStore.current.nativeLabel,
+                        onClick = onOpenLanguage,
+                        colors = colors
+                    )
+                }
+            }
+
+            // Card 6: About (flattened directly like Udukkai SettingsScreenShell.kt)
             item(key = "sec_about") {
-                ElvanSettingsSection(colors = colors) {
+                val aboutCtx = LocalContext.current
+                ElvanSettingsSection(title = K.secAbout.tr(), colors = colors) {
+                    if (BuildConfig.HAS_IN_APP_UPDATER) {
+                        val availVer = AppUpdate.availableVersion
+                        val updateDesc = when {
+                            availVer != null -> K.updateAvailableTitle.tr(availVer)
+                            AppUpdate.checking -> K.updateChecking.tr()
+                            else -> "${K.updateUpToDateTitle.tr()} • v${BuildConfig.VERSION_NAME}"
+                        }
+                        ElvanSettingsRow(
+                            icon = MaterialSymbols.Rounded.Download,
+                            title = K.softwareUpdateTitle.tr(),
+                            description = updateDesc,
+                            onClick = { AppUpdate.openUpdateScreen(aboutCtx) },
+                            colors = colors
+                        )
+                        ElvanSettingsDivider(colors = colors)
+                    }
                     ElvanSettingsRow(
                         icon = MaterialSymbols.Rounded.Info,
-                        title = S.about,
-                        description = S.aboutDesc,
-                        onClick = onOpenAbout,
+                        title = K.aboutApp.tr(),
+                        description = K.aboutAppDesc.tr(K.appName.tr(), BuildConfig.VERSION_NAME),
+                        onClick = { aboutCtx.startActivity(Intent(aboutCtx, AboutAppActivity::class.java)) },
+                        colors = colors
+                    )
+                    ElvanSettingsDivider(colors = colors)
+                    ElvanSettingsRow(
+                        icon = MaterialSymbols.Rounded.BusinessCenter,
+                        title = K.elvanNavil.tr(),
+                        description = K.elvanNavilDesc.tr(),
+                        onClick = { aboutCtx.startActivity(Intent(aboutCtx, AboutDeveloperActivity::class.java)) },
+                        colors = colors
+                    )
+                }
+            }
+
+            // Card 7: Legal (flattened directly like Udukkai SettingsScreenShell.kt)
+            item(key = "sec_legal") {
+                val legalCtx = LocalContext.current
+                ElvanSettingsSection(title = K.legalSection.tr(), colors = colors) {
+                    ElvanSettingsRow(
+                        icon = MaterialSymbols.Rounded.Lock,
+                        title = K.privacyPolicy.tr(),
+                        description = K.privacyPolicyHint.tr(),
+                        onClick = { legalCtx.startActivity(Intent(legalCtx, PrivacyActivity::class.java)) },
+                        colors = colors
+                    )
+                    ElvanSettingsDivider(colors = colors)
+                    ElvanSettingsRow(
+                        icon = MaterialSymbols.Rounded.Description,
+                        title = K.termsOfUse.tr(),
+                        description = K.termsOfUseHint.tr(),
+                        onClick = { legalCtx.startActivity(Intent(legalCtx, TermsActivity::class.java)) },
+                        colors = colors
+                    )
+                    ElvanSettingsDivider(colors = colors)
+                    ElvanSettingsRow(
+                        icon = MaterialSymbols.Rounded.Code,
+                        title = K.openSourceLicences.tr(),
+                        description = K.openSourceLicencesHint.tr(),
+                        onClick = { legalCtx.startActivity(Intent(legalCtx, LicencesActivity::class.java)) },
                         colors = colors
                     )
                 }
@@ -987,7 +1053,7 @@ internal fun LanguageSettingsPage(
 
     ElvanShell(
         scrollState = scrollState,
-        title = S.languageTitle(current),
+        title = K.languageTitle.trWithLang(current),
         showNavbar = false,
         onBack = onBack
     ) {
@@ -1007,8 +1073,8 @@ internal fun LanguageSettingsPage(
             item(key = "lang_list") {
                 ElvanSettingsSection(colors = colors) {
                     ElvanRadioSettingsRow(
-                        title = S.deviceLanguage(current),
-                        description = S.deviceLanguageDesc(current),
+                        title = K.deviceLanguage.trWithLang(current),
+                        description = K.deviceLanguageDescAuto.trWithLang(current, if (AppLang.fromDeviceLocale() == AppLang.TAMIL) "தமிழ்" else "English"),
                         value = AppLang.SYSTEM,
                         groupValue = current,
                         onSelected = { AppLangStore.setLanguage(ctx, it) },
@@ -1017,7 +1083,7 @@ internal fun LanguageSettingsPage(
                     ElvanSettingsDivider(colors = colors)
                     ElvanRadioSettingsRow(
                         title = "தமிழ்",
-                        description = S.langTamilDesc(current),
+                        description = K.langTamilDesc.trWithLang(current),
                         value = AppLang.TAMIL,
                         groupValue = current,
                         onSelected = { AppLangStore.setLanguage(ctx, it) },
@@ -1026,7 +1092,7 @@ internal fun LanguageSettingsPage(
                     ElvanSettingsDivider(colors = colors)
                     ElvanRadioSettingsRow(
                         title = "English",
-                        description = S.langEnglishDesc(current),
+                        description = K.langEnglishDesc.trWithLang(current),
                         value = AppLang.ENGLISH,
                         groupValue = current,
                         onSelected = { AppLangStore.setLanguage(ctx, it) },
@@ -1036,7 +1102,7 @@ internal fun LanguageSettingsPage(
             }
             item(key = "lang_info") {
                 Text(
-                    text = S.languageInfo,
+                    text = K.languageInfo.tr(),
                     style = TextStyle(fontFamily = ff, fontSize = 13.sp, lineHeight = 18.sp),
                     color = colors.textPrimary.copy(alpha = 0.5f),
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp)
@@ -1059,7 +1125,7 @@ internal fun AboutHubPage(
     val scrollState = rememberLazyListState()
     ElvanShell(
         scrollState = scrollState,
-        title = S.about,
+        title = K.about.tr(),
         showNavbar = false,
         onBack = onBack
     ) {
@@ -1080,7 +1146,7 @@ internal fun AboutHubPage(
                 ElvanSettingsSection(colors = colors) {
                     ElvanSettingsRow(
                         icon = MaterialSymbols.Rounded.Info,
-                        title = S.aboutApp,
+                        title = K.aboutApp.tr(),
                         description = "v${BuildConfig.VERSION_NAME} • Build ${BuildConfig.VERSION_CODE} • ${IraBsnlPreset.ENGINE_CODENAME} v${IraBsnlPreset.ENGINE_VERSION}",
                         onClick = onOpenApp,
                         colors = colors
@@ -1088,35 +1154,35 @@ internal fun AboutHubPage(
                     ElvanSettingsDivider(colors = colors)
                     ElvanSettingsRow(
                         icon = MaterialSymbols.Rounded.BusinessCenter,
-                        title = S.elvanNavil,
-                        description = S.elvanNavilDesc,
+                        title = K.elvanNavil.tr(),
+                        description = K.elvanNavilDesc.tr(),
                         onClick = onOpenDev,
                         colors = colors
                     )
                 }
             }
             item(key = "about_legal") {
-                ElvanSettingsSection(title = S.legalSection, colors = colors) {
+                ElvanSettingsSection(title = K.legalSection.tr(), colors = colors) {
                     ElvanSettingsRow(
                         icon = MaterialSymbols.Rounded.Lock,
-                        title = S.privacyPolicy,
-                        description = S.privacyPolicyHint,
+                        title = K.privacyPolicy.tr(),
+                        description = K.privacyPolicyHint.tr(),
                         onClick = onOpenPrivacy,
                         colors = colors
                     )
                     ElvanSettingsDivider(colors = colors)
                     ElvanSettingsRow(
                         icon = MaterialSymbols.Rounded.Description,
-                        title = S.termsOfUse,
-                        description = S.termsOfUseHint,
+                        title = K.termsOfUse.tr(),
+                        description = K.termsOfUseHint.tr(),
                         onClick = onOpenTerms,
                         colors = colors
                     )
                     ElvanSettingsDivider(colors = colors)
                     ElvanSettingsRow(
                         icon = MaterialSymbols.Rounded.Code,
-                        title = S.openSourceLicences,
-                        description = S.openSourceLicencesHint,
+                        title = K.openSourceLicences.tr(),
+                        description = K.openSourceLicencesHint.tr(),
                         onClick = onOpenLicences,
                         colors = colors
                     )
@@ -1139,7 +1205,7 @@ internal fun AboutAppPage(
 
     ElvanShell(
         scrollState = scrollState,
-        title = S.aboutApp,
+        title = K.aboutApp.tr(),
         showNavbar = false,
         onBack = onBack
     ) {
@@ -1192,7 +1258,7 @@ internal fun AboutAppPage(
                                         )
                                     )
                                 }
-                                if (taps % 7 == 0) ElvanSnackbar.show(S.mantraToast)
+                                if (taps % 7 == 0) ElvanSnackbar.show(K.mantraToast.trStatic())
                             },
                         contentAlignment = Alignment.Center
                     ) {
@@ -1201,7 +1267,7 @@ internal fun AboutAppPage(
                         )
                         Icon(
                             imageVector = ComposeSymbols.RoundedFilled.Dialer_sip,
-                            contentDescription = S.appName,
+                            contentDescription = K.appName.tr(),
                             tint = Color.White,
                             modifier = Modifier
                                 .size(50.dp)
@@ -1216,7 +1282,7 @@ internal fun AboutAppPage(
                     }
                     Spacer(Modifier.height(14.dp))
                     Text(
-                        text = S.appName,
+                        text = K.appName.tr(),
                         style = TextStyle(fontFamily = ff, fontSize = 25.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp),
                         color = colors.textPrimary
                     )
@@ -1234,14 +1300,14 @@ internal fun AboutAppPage(
                     val ctx = LocalContext.current
                     val availVer = AppUpdate.availableVersion
                     val statusDesc = when {
-                        availVer != null -> S.updateAvailableTitle(availVer)
-                        AppUpdate.checking -> S.updateChecking
-                        else -> "${S.updateUpToDateTitle} · v${BuildConfig.VERSION_NAME}"
+                        availVer != null -> K.updateAvailableTitle.tr(availVer)
+                        AppUpdate.checking -> K.updateChecking.tr()
+                        else -> "${K.updateUpToDateTitle.tr()} · v${BuildConfig.VERSION_NAME}"
                     }
                     ElvanSettingsSection(colors = colors) {
                         ElvanSettingsRow(
                             icon = MaterialSymbols.Rounded.Download,
-                            title = S.softwareUpdateTitle,
+                            title = K.softwareUpdateTitle.tr(),
                             description = statusDesc,
                             onClick = { AppUpdate.openUpdateScreen(ctx) },
                             colors = colors
@@ -1251,30 +1317,30 @@ internal fun AboutAppPage(
             }
 
             item(key = "app_details") {
-                ElvanSettingsSection(title = S.appDetails, colors = colors) {
-                    StaticInfoRow(MaterialSymbols.Rounded.Info, S.version, BuildConfig.VERSION_NAME, colors)
+                ElvanSettingsSection(title = K.appDetails.tr(), colors = colors) {
+                    StaticInfoRow(MaterialSymbols.Rounded.Info, K.version.tr(), BuildConfig.VERSION_NAME, colors)
                     ElvanSettingsDivider(colors = colors)
-                    StaticInfoRow(MaterialSymbols.Rounded.Code, S.buildNumber, BuildConfig.VERSION_CODE.toString(), colors)
+                    StaticInfoRow(MaterialSymbols.Rounded.Code, K.buildNumber.tr(), BuildConfig.VERSION_CODE.toString(), colors)
                     ElvanSettingsDivider(colors = colors)
-                    StaticInfoRow(MaterialSymbols.Rounded.Tune, S.engineVersion, "${IraBsnlPreset.ENGINE_CODENAME} v${IraBsnlPreset.ENGINE_VERSION}", colors)
+                    StaticInfoRow(MaterialSymbols.Rounded.Tune, K.engineVersion.tr(), "${IraBsnlPreset.ENGINE_CODENAME} v${IraBsnlPreset.ENGINE_VERSION}", colors)
                     ElvanSettingsDivider(colors = colors)
-                    StaticInfoRow(MaterialSymbols.Rounded.Download, S.packageName, LocalContext.current.packageName, colors)
+                    StaticInfoRow(MaterialSymbols.Rounded.Download, K.packageName.tr(), LocalContext.current.packageName, colors)
                     ElvanSettingsDivider(colors = colors)
-                    StaticInfoRow(MaterialSymbols.Rounded.Sync, S.appSource, S.distLabel, colors)
+                    StaticInfoRow(MaterialSymbols.Rounded.Sync, K.appSource.tr(), AppLangStore.distLabel(), colors)
                     ElvanSettingsDivider(colors = colors)
-                    StaticInfoRow(MaterialSymbols.Rounded.Person, S.madeBy, S.companyName, colors)
+                    StaticInfoRow(MaterialSymbols.Rounded.Person, K.madeBy.tr(), K.companyName.tr(), colors)
                 }
             }
 
             item(key = "what_it_does") {
-                ElvanSettingsSection(title = S.whatItDoes, colors = colors) {
-                    StaticInfoRow(MaterialSymbols.Rounded.Call, S.feat1Title, S.feat1Desc, colors)
+                ElvanSettingsSection(title = K.whatItDoes.tr(), colors = colors) {
+                    StaticInfoRow(MaterialSymbols.Rounded.Call, K.feat1Title.tr(), K.feat1Desc.tr(), colors)
                     ElvanSettingsDivider(colors = colors)
-                    StaticInfoRow(MaterialSymbols.Rounded.AutoAwesome, S.feat2Title, S.feat2Desc, colors)
+                    StaticInfoRow(MaterialSymbols.Rounded.AutoAwesome, K.feat2Title.tr(), K.feat2Desc.tr(), colors)
                     ElvanSettingsDivider(colors = colors)
-                    StaticInfoRow(MaterialSymbols.Rounded.Numbers, S.feat3Title, S.feat3Desc, colors)
+                    StaticInfoRow(MaterialSymbols.Rounded.Numbers, K.feat3Title.tr(), K.feat3Desc.tr(), colors)
                     ElvanSettingsDivider(colors = colors)
-                    StaticInfoRow(MaterialSymbols.Rounded.Mic, S.feat4Title, S.feat4Desc, colors)
+                    StaticInfoRow(MaterialSymbols.Rounded.Mic, K.feat4Title.tr(), K.feat4Desc.tr(), colors)
                 }
             }
         }
@@ -1293,7 +1359,7 @@ internal fun AboutDeveloperPage(
 
     ElvanShell(
         scrollState = scrollState,
-        title = S.elvanNavil,
+        title = K.elvanNavil.tr(),
         showNavbar = false,
         onBack = onBack
     ) {
@@ -1344,11 +1410,11 @@ internal fun AboutDeveloperPage(
             }
 
             item(key = "credits") {
-                ElvanSettingsSection(title = S.credits, colors = colors) {
+                ElvanSettingsSection(title = K.credits.tr(), colors = colors) {
                     ElvanSettingsRow(
                         icon = MaterialSymbols.Rounded.Person,
-                        title = S.designedBuiltBy,
-                        description = S.makerName,
+                        title = K.designedBuiltBy.tr(),
+                        description = K.makerName.tr(),
                         onClick = { uriHandler.openUri("https://jaiprakashpartha.vercel.app/") },
                         colors = colors
                     )
@@ -1356,10 +1422,10 @@ internal fun AboutDeveloperPage(
             }
 
             item(key = "contact") {
-                ElvanSettingsSection(title = S.contactSection, colors = colors) {
+                ElvanSettingsSection(title = K.contactSection.tr(), colors = colors) {
                     ElvanSettingsRow(
                         icon = MaterialSymbols.Rounded.Email,
-                        title = S.email,
+                        title = K.email.tr(),
                         description = "elvanpartha@gmail.com",
                         onClick = { uriHandler.openUri("mailto:elvanpartha@gmail.com") },
                         colors = colors
@@ -1383,8 +1449,8 @@ internal fun AboutDeveloperPage(
                     ElvanSettingsDivider(colors = colors)
                     StaticInfoRow(
                         MaterialSymbols.Rounded.LocationOn,
-                        S.location,
-                        S.chennaiTn,
+                        K.location.tr(),
+                        K.chennaiTn.tr(),
                         colors
                     )
                 }

@@ -1,4 +1,4 @@
-﻿plugins {
+plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -12,8 +12,8 @@ android {
         applicationId = "com.iraps.bsnl.kural"
         minSdk = 26
         targetSdk = 36
-        versionCode = (project.findProperty("overrideVersionCode") as? String)?.toIntOrNull() ?: 12
-        versionName = (project.findProperty("overrideVersionName") as? String)?.takeIf { it.isNotBlank() } ?: "1.1.10"
+        versionCode = (project.findProperty("overrideVersionCode") as? String)?.toIntOrNull() ?: 13
+        versionName = (project.findProperty("overrideVersionName") as? String)?.takeIf { it.isNotBlank() } ?: "1.2.0"
         buildConfigField("String", "GITHUB_RELEASES_REPO", "\"ElvanParthasarathy/bsnl-voice\"")
         buildConfigField("Boolean", "HAS_IN_APP_UPDATER", "true")
         buildConfigField("Boolean", "IS_PLAY_STORE_BUILD", "false")
@@ -87,6 +87,8 @@ dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
+    implementation("androidx.media3:media3-exoplayer:1.8.0")
+    implementation("androidx.media3:media3-common:1.8.0")
 
     // Google Play In-App Updates exist ONLY in `playRelease`.
     "playReleaseImplementation"("com.google.android.play:app-update:2.1.0")

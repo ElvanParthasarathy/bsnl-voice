@@ -1,5 +1,8 @@
 package com.iraparthasarathy.telecomplugin
 
+import com.iraparthasarathy.telecomplugin.localization.K
+import com.iraparthasarathy.telecomplugin.localization.tr
+import com.iraparthasarathy.telecomplugin.localization.trStatic
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -81,19 +84,19 @@ class SipAccountActivity : BaseElvanSubActivity() {
             val pw = password
 
             if (s.isEmpty()) {
-                errorText = S.sipServerRequired
+                errorText = K.sipServerRequired.trStatic()
                 return
             }
             if (p !in 1..65535) {
-                errorText = S.sipPortInvalid
+                errorText = K.sipPortInvalid.trStatic()
                 return
             }
             if (u.isEmpty()) {
-                errorText = S.sipUsernameRequired
+                errorText = K.sipUsernameRequired.trStatic()
                 return
             }
             if (pw.isEmpty()) {
-                errorText = S.passwordRequired
+                errorText = K.passwordRequired.trStatic()
                 return
             }
 
@@ -120,14 +123,14 @@ class SipAccountActivity : BaseElvanSubActivity() {
             if (IraPluginHost.engineEnabled && updated.isConfigured) {
                 IraPluginHost.engine.register("sip-account-saved")
             }
-            ElvanSnackbar.show(S.sipSavedToast)
+            ElvanSnackbar.show(K.sipSavedToast.trStatic())
             onBack()
         }
 
         Box(modifier = Modifier.fillMaxSize()) {
             ElvanShell(
                 scrollState = scrollState,
-                title = S.sipAccountTitle,
+                title = K.sipAccountTitle.tr(),
                 showNavbar = false,
                 onBack = onBack
             ) {
@@ -149,7 +152,7 @@ class SipAccountActivity : BaseElvanSubActivity() {
 
                     item(key = "sip_subtitle") {
                         Text(
-                            text = S.sipAccountSubtitle,
+                            text = K.sipAccountSubtitle.tr(),
                             style = TextStyle(fontFamily = ElvanSansFontFamily, fontSize = 13.5.sp, lineHeight = 19.sp),
                             color = colors.textSecondary,
                             modifier = Modifier.padding(horizontal = 8.dp)
@@ -164,28 +167,28 @@ class SipAccountActivity : BaseElvanSubActivity() {
                             ElvanAuthTextField(
                                 value = server,
                                 onValueChange = { server = it; errorText = null },
-                                placeholder = S.serverHint,
+                                placeholder = K.serverHint.tr(),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
                                 colors = colors
                             )
                             ElvanAuthTextField(
                                 value = port,
                                 onValueChange = { port = it.filter(Char::isDigit).take(5); errorText = null },
-                                placeholder = S.portHint,
+                                placeholder = K.portHint.tr(),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
                                 colors = colors
                             )
                             ElvanAuthTextField(
                                 value = username,
                                 onValueChange = { username = it; errorText = null },
-                                placeholder = S.username,
+                                placeholder = K.username.tr(),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Next),
                                 colors = colors
                             )
                             ElvanAuthTextField(
                                 value = password,
                                 onValueChange = { password = it; errorText = null },
-                                placeholder = S.password,
+                                placeholder = K.password.tr(),
                                 isPassword = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
                                 keyboardActions = KeyboardActions(onDone = { saveAll() }),
@@ -203,11 +206,11 @@ class SipAccountActivity : BaseElvanSubActivity() {
                     }
 
                     item(key = "sip_backup") {
-                        ElvanSettingsSection(title = S.secTools, colors = colors) {
+                        ElvanSettingsSection(title = K.secTools.tr(), colors = colors) {
                             ElvanSettingsRow(
                                 icon = MaterialSymbols.Rounded.Lock,
-                                title = S.backupRestore,
-                                description = S.backupRestoreDesc,
+                                title = K.backupRestore.tr(),
+                                description = K.backupRestoreDesc.tr(),
                                 onClick = { showBackupSheet = true },
                                 colors = colors
                             )
@@ -247,7 +250,7 @@ class SipAccountActivity : BaseElvanSubActivity() {
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = S.cancel,
+                                text = K.cancel.tr(),
                                 style = TextStyle(fontFamily = ElvanSansFontFamily, fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
                                 color = colors.textPrimary
                             )
@@ -262,7 +265,7 @@ class SipAccountActivity : BaseElvanSubActivity() {
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = S.save,
+                                text = K.save.tr(),
                                 style = TextStyle(fontFamily = ElvanSansFontFamily, fontSize = 15.sp, fontWeight = FontWeight.Bold),
                                 color = if (colors.isDark) Color.Black else Color.White
                             )
@@ -278,9 +281,9 @@ class SipAccountActivity : BaseElvanSubActivity() {
             var code by remember { mutableStateOf("") }
             ElvanActionCard(
                 visible = true,
-                title = S.backupRestore,
-                cancelText = S.cancel,
-                confirmText = if (modeExport) S.copy else S.save,
+                title = K.backupRestore.tr(),
+                cancelText = K.cancel.tr(),
+                confirmText = if (modeExport) K.copy.tr() else K.save.tr(),
                 tertiaryText = if (modeExport) "Import" else "Export",
                 onTertiary = { modeExport = !modeExport },
                 onDismissRequest = { showBackupSheet = false },
@@ -296,10 +299,10 @@ class SipAccountActivity : BaseElvanSubActivity() {
                             val enc = com.iraparthasarathy.sip.IraSecretBox.exportBackup(cur, pass)
                             val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                             cm.setPrimaryClip(ClipData.newPlainText("BSNL Voice Backup", enc))
-                            ElvanSnackbar.show(S.backupCopied)
+                            ElvanSnackbar.show(K.backupCopied.trStatic())
                             showBackupSheet = false
                         } catch (_: Exception) {
-                            ElvanSnackbar.show(S.passphraseHint)
+                            ElvanSnackbar.show(K.passphraseHint.trStatic())
                         }
                     } else {
                         try {
@@ -308,10 +311,10 @@ class SipAccountActivity : BaseElvanSubActivity() {
                             port = restored.port.toString()
                             username = restored.username
                             password = restored.password
-                            ElvanSnackbar.show(S.backupRestored)
+                            ElvanSnackbar.show(K.backupRestored.trStatic())
                             showBackupSheet = false
                         } catch (_: Exception) {
-                            ElvanSnackbar.show(S.backupFailed)
+                            ElvanSnackbar.show(K.backupFailed.trStatic())
                         }
                     }
                 },
@@ -320,7 +323,7 @@ class SipAccountActivity : BaseElvanSubActivity() {
                 ElvanAuthTextField(
                     value = pass,
                     onValueChange = { pass = it },
-                    placeholder = S.passphraseHint,
+                    placeholder = K.passphraseHint.tr(),
                     isPassword = true,
                     colors = colors
                 )
@@ -329,7 +332,7 @@ class SipAccountActivity : BaseElvanSubActivity() {
                     ElvanAuthTextField(
                         value = code,
                         onValueChange = { code = it },
-                        placeholder = S.backupCodeHint,
+                        placeholder = K.backupCodeHint.tr(),
                         colors = colors
                     )
                 }

@@ -1,5 +1,7 @@
 package com.iraparthasarathy.telecomplugin
 
+import com.iraparthasarathy.telecomplugin.localization.K
+import com.iraparthasarathy.telecomplugin.localization.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -62,10 +64,10 @@ fun rememberAppUpdateBanner(): ShellBanner? {
 
     return ShellBanner(
         id = available.version,
-        badge = S.updateBannerBadge,
-        title = S.updateBannerTitle(available.version),
-        message = S.updateBannerMsg,
-        actionText = S.updateActionBtn,
+        badge = K.updateBannerBadge.tr(),
+        title = K.updateBannerTitle.tr(available.version),
+        message = K.updateBannerMsg.tr(),
+        actionText = K.updateActionBtn.tr(),
         onClick = { showSheet = true },
         onDismiss = { AppUpdate.dismissedBannerVersion = available.version }
     )
@@ -103,7 +105,7 @@ fun WhatsNewSheet(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = S.whatsNewTitle,
+                text = K.whatsNewTitle.tr(),
                 fontFamily = ff,
                 fontWeight = FontWeight.Bold,
                 fontSize = 22.sp,
@@ -137,7 +139,7 @@ fun WhatsNewSheet(
             ) {
                 if (release.notes.isEmpty()) {
                     Text(
-                        text = S.updateDefaultNotes,
+                        text = K.updateDefaultNotes.tr(),
                         fontFamily = ff,
                         fontSize = 14.5.sp,
                         lineHeight = 21.sp,
@@ -207,7 +209,7 @@ fun WhatsNewSheet(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = S.updateDownloading(sizeText),
+                                text = K.updateDownloading.tr(sizeText),
                                 fontFamily = ff,
                                 fontWeight = FontWeight.Medium,
                                 fontSize = 13.sp,
@@ -241,7 +243,7 @@ fun WhatsNewSheet(
                             trackColor = colors.textSecondary.copy(alpha = 0.15f)
                         )
                         Text(
-                            text = S.updateInstalling,
+                            text = K.updateInstalling.tr(),
                             fontFamily = ff,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 14.sp,
@@ -266,7 +268,7 @@ fun WhatsNewSheet(
                             .height(48.dp)
                     ) {
                         Text(
-                            text = if (isFailed) S.updateTryAgain else S.updateNowBtn,
+                            text = if (isFailed) K.updateTryAgain.tr() else K.updateNowBtn.tr(),
                             fontFamily = ff,
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp,
